@@ -5,9 +5,10 @@ description: Prepare local Android-only changelog entries and release notes for 
 
 # REA:Reverse Engineer Android changelog update
 
-Use this skill for local release-note preparation in this source-managed fork.
-It does not authorize publishing, tagging, pushing, or updating the upstream
-npm package.
+Use this for release-note preparation and contributor attribution. Read
+[docs/development/releasing.md](../../../docs/development/releasing.md) from the repository root for
+publication authority and the existing checkpoint checks. This skill prepares
+notes; it does not authorize merging, tagging, or publishing.
 
 ## Inventory the local change
 

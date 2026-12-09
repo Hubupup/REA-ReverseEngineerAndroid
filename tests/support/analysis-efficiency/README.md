@@ -1,37 +1,27 @@
-# Android analysis efficiency test support
+# Analysis verification test support
 
-These files support Android and shared-runtime comparison, independent-oracle,
-receipt, and cleanup regressions. The TypeScript consumers live under
-`tests/boundary/`, `tests/evaluation/`, and `tests/conformance/`; the Python
-checks are discovered by `npm run test:python`.
+The maintained `catalog-eval.py` entrypoint (`npm run eval:mcp-catalog`) uses the
+real local Codex CLI and the retained resource/agent runners. See
+[MCP catalog evaluation](../../../docs/mcp-catalog-evaluation.md) for its matrix,
+observed-token accounting, isolation and completed-task limits.
 
-Build the runtime before running checks that use compiled entrypoints:
+These files support the existing comparison, receipt and cleanup regressions. The TypeScript consumers live in `tests/boundary/`,
+`tests/evaluation/` and `tests/conformance/`; `npm run test:python` discovers
+the Python checks here. Build first for checks that use the compiled runtime.
+
+The agent-harness tests inject command outcomes and own temporary workspaces.
+They do not invoke a real model or establish real-provider behavior. The
+retained resource observer keeps its process-family CPU, memory and cleanup
+guards. Public corpus identities and original receipt provenance stay intact.
+
+The historical [allocation report and receipt JSON](../../../docs/verification/analysis-efficiency/mcp-integer-allocation.md)
+belong to documentation. Their numerical sections are produced and checked by:
 
 ```sh
-npm run build:cached
+node tests/support/analysis-efficiency/mcp-integer-report.mjs --check
 ```
 
-The harnesses inject command outcomes and own temporary workspaces. They do
-not invoke a real Android device or establish real JADX, ADB, Apktool, Flutter,
-Frida, JEB, Ghidra, or IDA behavior.
-
-## Measurement rules
-
-Measure a completed Android or shared workflow with equivalent inputs and
-Evidence coverage before and after the change. Record:
-
-- target digest and provider identity;
-- command and source revision;
-- cold versus warm cache state;
-- elapsed time, CPU time, and peak process-family memory;
-- catalog discovery, extra calls, retries, and cleanup; and
-- unmeasured costs.
-
-Fewer output bytes alone do not establish fewer model tokens or a better
-investigation. A synthetic fixture does not establish real-provider
-performance.
-
-The historical allocation-report producer and receipt files were removed with
-the non-Android performance documentation. Do not recreate that report under
-the Android-only tree; add a focused Android benchmark when a current change
-has a concrete performance concern.
+The former broad experiment suite was retired. For historical reproduction, use the
+recorded runtime and producer revisions; the [archived source tree](https://github.com/morluto/rea/tree/a2e2c29b59e8775b0e6aedb09a9eb16adf32646b/experiments/analysis-efficiency)
+preserves the former layout. Current deterministic checks do not requalify
+those historical measurements.

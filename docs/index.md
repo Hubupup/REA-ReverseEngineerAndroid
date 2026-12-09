@@ -34,7 +34,7 @@ node scripts/rea.mjs setup
 ```
 
 Static APK analysis requires a full JDK 17 or newer and a caller-supplied
-`jadx-headless-mcp-0.7.1-all.jar`. Device workflows require `adb`. Resource
+`jadx-headless-mcp-0.8.0-all.jar`. Device workflows require `adb`. Resource
 decoding requires Apktool 2.7.0 or newer. Native `.so` analysis uses Ghidra or
 IDA.
 

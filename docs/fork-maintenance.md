@@ -1,6 +1,6 @@
 # Android fork maintenance
 
-This repository is an Android-only hard fork of REA 6.8.0. It keeps the
+This repository is an Android-only hard fork of REA 7.0.0. It keeps the
 `rea`, `rea-agents`, and `reverse-engineer-anything` identifiers for local
 installation compatibility, but it is not updated from the upstream npm
 package.

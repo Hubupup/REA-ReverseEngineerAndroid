@@ -1,9 +1,8 @@
-import { toolFamilyId } from "../contracts/toolFamilies.js";
 import { UNTRUSTED_CONTENT_INSTRUCTIONS } from "./toolResultEncoding.js";
 import { recoveryInstructions } from "./recoveryInstructions.js";
 
 const TARGET_FREE_INSTRUCTIONS =
-  "REA Android provides reverse-engineering tools for local APKs, Android devices, and native .so libraries. Use the tool that directly answers the question; discover targets or inspect inventory only when needed. Tool results include inline Evidence and report their coverage and limitations.";
+  "REA provides reverse-engineering tools for local artifacts, native binaries, managed code, browser pages, and runtimes. Use the tool that directly answers the question; discover targets or inspect inventory only when needed. Tool results include inline Evidence and report their coverage and limitations.";
 
 // Only advertise the lifecycle when `session` is in scope: otherwise
 // `open_binary` and `close_binary` are disabled and the guidance would direct
@@ -19,26 +18,19 @@ const ACTIVE_TARGET_INSTRUCTIONS =
 const FUNCTION_DOSSIER_INSTRUCTIONS =
   "analyze_function provides a function dossier, and focused procedure tools return individual facets.";
 
-/** Whether the scope advertises the family that owns a named tool. */
-const advertisesToolFamily = (
-  advertisedToolFamilies: ReadonlySet<string> | undefined,
-  tool: string,
-): boolean => {
-  if (advertisedToolFamilies === undefined) return true;
-  const family = toolFamilyId(tool);
-  return family !== undefined && advertisedToolFamilies.has(family);
-};
+const EVIDENCE_INTERPRETATION_INSTRUCTIONS =
+  "Preserve caller-selected paths and returned IDs; do not rebase REA host paths onto the client workspace. An unresolved lookup or exhausted page with partial source coverage does not establish target absence.";
 
 export const serverInstructions = (
   hasSession: boolean,
-  advertisedToolFamilies: ReadonlySet<string> | undefined,
+  advertisesTool: (tool: string) => boolean,
 ): string => {
   const guidance = (tool: string, text: string): string =>
-    advertisesToolFamily(advertisedToolFamilies, tool) ? ` ${text}` : "";
+    advertisesTool(tool) ? ` ${text}` : "";
   const recovery = recoveryInstructions(
-    advertisesToolFamily(advertisedToolFamilies, "update_analysis_settings"),
+    advertisesTool("update_analysis_settings"),
   );
   if (!hasSession)
-    return `${ACTIVE_TARGET_INSTRUCTIONS}${guidance("analyze_function", FUNCTION_DOSSIER_INSTRUCTIONS)} ${recovery} ${UNTRUSTED_CONTENT_INSTRUCTIONS}`;
-  return `${TARGET_FREE_INSTRUCTIONS}${guidance("close_binary", SESSION_LIFECYCLE_INSTRUCTIONS)} ${recovery} ${UNTRUSTED_CONTENT_INSTRUCTIONS}`;
+    return `${ACTIVE_TARGET_INSTRUCTIONS}${guidance("analyze_function", FUNCTION_DOSSIER_INSTRUCTIONS)} ${EVIDENCE_INTERPRETATION_INSTRUCTIONS} ${recovery} ${UNTRUSTED_CONTENT_INSTRUCTIONS}`;
+  return `${TARGET_FREE_INSTRUCTIONS}${guidance("close_binary", SESSION_LIFECYCLE_INSTRUCTIONS)} ${EVIDENCE_INTERPRETATION_INSTRUCTIONS} ${recovery} ${UNTRUSTED_CONTENT_INSTRUCTIONS}`;
 };

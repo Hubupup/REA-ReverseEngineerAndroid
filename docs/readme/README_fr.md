@@ -20,7 +20,7 @@
 
 > [!IMPORTANT]
 > Ce dépôt est un fork Android-only de
-> [morluto/rea](https://github.com/morluto/rea), basé sur REA 6.8.0.
+> [morluto/rea](https://github.com/morluto/rea), basé sur REA 7.0.0.
 > Il est conçu pour être compilé et exécuté depuis ce checkout local.
 > Il ne se met pas à jour depuis le paquet npm public `rea-agents`.
 
@@ -55,7 +55,7 @@ npm ci
 ```
 
 L’analyse APK statique nécessite un JDK complet 17 ou plus récent et le JAR
-`jadx-headless-mcp-0.7.1-all.jar` fourni par l’appelant. Sélectionnez-le avec
+`jadx-headless-mcp-0.8.0-all.jar` fourni par l’appelant. Sélectionnez-le avec
 `REA_JADX_MCP_JAR` et, si nécessaire, Java avec `JAVA_HOME`.
 
 Les workflows appareil nécessitent un binaire `adb` fourni par l’appelant.
@@ -79,7 +79,7 @@ node scripts/rea.mjs --help
 
 Les workflows JADX et Ghidra sous Windows utilisent les contrôles natifs x64
 de `native/windows/build/`. Un checkout source peut restaurer les fichiers
-correspondants depuis le tarball `rea-agents@6.8.0` en suivant
+correspondants depuis le tarball `rea-agents@7.0.0` en suivant
 [native/windows/README.md](../../native/windows/README.md).
 
 ### Configurer l’agent
@@ -164,7 +164,7 @@ Les deux profils valident les mêmes contrats serveur.
 
 | Cible                 | Résultat                                                                                             | Prérequis et guide                                                                         |
 | --------------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| APK Android           | Identité du paquet, SDK, permissions, manifeste, classes, méthodes, références, JNI et décompilation | JADX MCP JAR 0.7.1 et JDK complet 17+ ; [guide Android](../android-analysis.md)            |
+| APK Android           | Identité du paquet, SDK, permissions, manifeste, classes, méthodes, références, JNI et décompilation | JADX MCP JAR 0.8.0 et JDK complet 17+ ; [guide Android](../android-analysis.md)            |
 | Signatures APK        | Signataires v1/v2/v3/v3.1, empreintes, rotation de clés, source stamp et cohérence des digests       | Inspection statique intégrée ; [guide signatures](../apk-signature.md)                     |
 | Appareils Android     | Appareils, paquets, processus, logs, fichiers, captures, bugreports et mutations                     | `adb` fourni par l’appelant ; [guide ADB](../adb-device-analysis.md)                       |
 | Ressources Android    | Manifeste décodé, métadonnées, tables de chaînes, langues et couverture                              | Apktool 2.7.0+ fourni par l’appelant ; [guide Apktool](../apktool-resource-analysis.md)    |

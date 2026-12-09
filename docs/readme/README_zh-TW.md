@@ -20,7 +20,7 @@
 
 > [!IMPORTANT]
 > 本倉庫是 [morluto/rea](https://github.com/morluto/rea) 的 Android 專用硬分叉，
-> 基於 REA 6.8.0。它設計為從目前本機原始碼檢出建置與執行，
+> 基於 REA 7.0.0。它設計為從目前本機原始碼檢出建置與執行，
 > 不從公共 `rea-agents` npm 套件更新。
 
 ---
@@ -50,7 +50,7 @@ npm ci
 ```
 
 靜態 APK 分析還需要完整的 JDK 17 或更新版本，以及呼叫方提供的
-`jadx-headless-mcp-0.7.1-all.jar`。用 `REA_JADX_MCP_JAR` 選擇 JAR，
+`jadx-headless-mcp-0.8.0-all.jar`。用 `REA_JADX_MCP_JAR` 選擇 JAR，
 必要時用 `JAVA_HOME` 選擇 Java。
 
 裝置工作流程需要呼叫方提供的 `adb`。可用 `REA_ADB_PATH` 指定，
@@ -73,7 +73,7 @@ node scripts/rea.mjs --help
 ```
 
 Windows 上的 JADX 與 Ghidra 工作流程使用 `native/windows/build/` 下的
-Windows x64 原生控制項。原始碼檢出可從同一 `rea-agents@6.8.0` tarball
+Windows x64 原生控制項。原始碼檢出可從同一 `rea-agents@7.0.0` tarball
 還原相符檔案，參見 [Windows 原生說明](../../native/windows/README.md)。
 
 ### 設定代理
@@ -156,7 +156,7 @@ MCP 預設使用精簡 input schema。用戶端需要完整欄位說明與巢狀
 
 | 目標             | 傳回內容                                                                     | 要求與指南                                                                           |
 | ---------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| Android APK      | 套件身分、SDK/權限、資訊清單元件、類別、方法、引用、JNI 綁定與反編譯輸出     | JADX MCP JAR 0.7.1 與完整 JDK 17+；[Android 指南](../android-analysis.md)            |
+| Android APK      | 套件身分、SDK/權限、資訊清單元件、類別、方法、引用、JNI 綁定與反編譯輸出     | JADX MCP JAR 0.8.0 與完整 JDK 17+；[Android 指南](../android-analysis.md)            |
 | APK 簽章         | v1/v2/v3/v3.1 簽署者、憑證指紋、金鑰輪換、source stamp 與摘要自洽性          | 內建靜態檢查；[APK 簽章指南](../apk-signature.md)                                    |
 | Android 裝置     | 裝置、套件、程序、日誌、檔案、螢幕截圖、bugreport、生命週期與顯式修改        | 呼叫方提供的 `adb`；[ADB 指南](../adb-device-analysis.md)                            |
 | Android 資源     | 解碼資訊清單、資源中繼資料、語言字串表、版本資訊與涵蓋範圍                   | 呼叫方提供的 Apktool 2.7.0+；[Apktool 指南](../apktool-resource-analysis.md)         |

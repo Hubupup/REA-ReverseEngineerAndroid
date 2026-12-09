@@ -120,7 +120,7 @@ catalog, and conformance tests together.
 
 ## Providers
 
-Android APK analysis uses caller-supplied `jadx-headless-mcp-0.7.1-all.jar` and
+Android APK analysis uses caller-supplied `jadx-headless-mcp-0.8.0-all.jar` and
 a full JDK 17 or newer.
 
 Android resources use caller-supplied Apktool 2.7.0 or newer.

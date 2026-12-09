@@ -4,14 +4,10 @@ import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 
+import { packageVerifierHomeEnvironment } from "./verify-package-home.mjs";
 import { withVerifierCleanup } from "./lib/verifier-cleanup.mjs";
 
-const ANDROID_ONLY = process.env.REA_ANDROID_ONLY === "1";
-
-/**
- * Verify packaged update behavior. Android builds validate the public
- * source-managed update surface; other builds exercise the npm updater fixture.
- */
+/** Exercise the packaged updater with real npm and a local release registry fixture. */
 export async function verifyPackageUpdate({
   prefix,
   packageRoot,
@@ -22,47 +18,11 @@ export async function verifyPackageUpdate({
 }) {
   const metadataPath = join(packageRoot, "package.json");
   const metadata = JSON.parse(await readFile(metadataPath, "utf8"));
-  const entry = join(packageRoot, "scripts", "rea.mjs");
-
-  if (ANDROID_ONLY) {
-    const home = join(workspace, "update-home");
-    const runtimeEnvironment = {
-      ...environment,
-      HOME: home,
-      USERPROFILE: home,
-      APPDATA: join(home, "AppData", "Roaming"),
-      LOCALAPPDATA: join(home, "AppData", "Local"),
-      npm_config_prefix: prefix,
-    };
-    const result = JSON.parse(
-      (
-        await commands.exec(process.execPath, [entry, "update", "--json"], {
-          env: runtimeEnvironment,
-          cwd: workspace,
-          diagnosticBytes: 1024 * 1024,
-        })
-      ).stdout,
-    );
-    if (
-      result.status !== "source_managed" ||
-      result.current_version !== metadata.version ||
-      typeof result.message !== "string" ||
-      !result.message.includes("local fork") ||
-      !result.message.includes("npm run build:cached")
-    )
-      throw new Error(
-        `Android source-managed update did not match its public contract: ${JSON.stringify(result)}`,
-      );
-    return {
-      installed_version: metadata.version,
-      source_managed: true,
-      update_applied: false,
-    };
-  }
-
   const archive = await readFile(tarball);
+  const entry = join(packageRoot, "scripts", "rea.mjs");
   const home = join(workspace, "update-home");
-  const codexPath = join(home, ".codex", "config.toml");
+  const homeEnvironment = packageVerifierHomeEnvironment(home);
+  const codexPath = join(homeEnvironment.CODEX_HOME, "config.toml");
   const originalConfig =
     '[mcp_servers.rea]\ncommand = "npx"\nargs = ["-y", "rea-agents@0.0.0", "mcp"]\n';
   await mkdir(dirname(codexPath), { recursive: true });
@@ -71,19 +31,36 @@ export async function verifyPackageUpdate({
   const fixture = new AbortController();
   const server = createServer((request, response) => {
     void serveRegistry(request, response).catch((error) => {
-      fixtureFailure ??= { cause: error };
-      fixture.abort(fixtureFailure.cause);
+      // Let npm retry an upstream reset using its registry retry policy.
+      const connectionReset =
+        error instanceof TypeError &&
+        error.cause instanceof Error &&
+        "code" in error.cause &&
+        error.cause.code === "ECONNRESET";
+      if (!connectionReset) {
+        fixtureFailure ??= { cause: error };
+        fixture.abort(fixtureFailure.cause);
+      }
       if (response.headersSent) {
         response.destroy();
         return;
       }
-      response.writeHead(500);
-      response.end(String(error));
+      response.writeHead(connectionReset ? 502 : 500, {
+        "Content-Type": "text/plain; charset=utf-8",
+        "X-Content-Type-Options": "nosniff",
+      });
+      response.end(
+        connectionReset ? "npm registry connection reset" : String(error),
+      );
     });
   });
   let registry;
   async function serveRegistry(request, response) {
-    const pathname = new URL(request.url, registry).pathname;
+    // A leading // belongs to an origin-form HTTP path, not a URL authority.
+    const requested = new URL(
+      request.url.startsWith("/") ? `${registry}${request.url}` : request.url,
+    );
+    const { pathname } = requested;
     if (pathname === "/rea-agents") {
       response.setHeader("Content-Type", "application/json");
       response.end(
@@ -107,7 +84,10 @@ export async function verifyPackageUpdate({
       response.setHeader("Content-Type", "application/json");
       response.end("{}");
     } else {
-      const upstream = await fetch(`https://registry.npmjs.org${request.url}`);
+      const upstreamUrl = new URL("https://registry.npmjs.org");
+      upstreamUrl.pathname = pathname;
+      upstreamUrl.search = requested.search;
+      const upstream = await fetch(upstreamUrl);
       const body = Buffer.from(await upstream.arrayBuffer());
       response.writeHead(upstream.status, {
         "Content-Type":
@@ -148,20 +128,7 @@ export async function verifyPackageUpdate({
       );
       const runtimeEnvironment = {
         ...environment,
-        HOME: home,
-        USERPROFILE: home,
-        APPDATA: join(home, "AppData", "Roaming"),
-        LOCALAPPDATA: join(home, "AppData", "Local"),
-        CLAUDE_CONFIG_DIR: home,
-        CODEX_HOME: join(home, ".codex"),
-        COPILOT_HOME: join(home, ".copilot"),
-        GROK_HOME: join(home, ".grok"),
-        SAND_DATA_ROOT: join(home, ".grokbot"),
-        OMP_PROFILE: undefined,
-        PI_CODING_AGENT_DIR: undefined,
-        PI_CONFIG_DIR: undefined,
-        PI_PROFILE: undefined,
-        XDG_CONFIG_HOME: join(home, ".config"),
+        ...homeEnvironment,
         OPENCODE_CONFIG: join(home, ".config", "opencode", "opencode.json"),
         npm_config_prefix: prefix,
         npm_config_registry: registry,

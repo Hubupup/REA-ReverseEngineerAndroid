@@ -87,6 +87,11 @@ export const ANDROID_TOOL_ALLOWLIST = {
   ],
 } as const;
 
+/** Exact public tool-name set admitted by this Android-only fork. */
+export const ANDROID_PUBLIC_TOOL_NAMES: ReadonlySet<string> = new Set(
+  Object.values(ANDROID_TOOL_ALLOWLIST).flat(),
+);
+
 /** Select named contracts while preserving each contract's exact public type. */
 export const selectToolContracts = <
   const Contracts extends readonly ToolContract[],

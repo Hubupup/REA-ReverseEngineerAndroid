@@ -3,8 +3,8 @@ import { isDeepStrictEqual } from "node:util";
 import { join } from "node:path";
 import { TextReader, Uint8ArrayWriter, ZipWriter } from "@zip.js/zip.js";
 
-/** Run artifact analysis against packaged fixtures without language-specific targets. */
-export async function verifyPackageArtifact({
+/** Run artifact and JavaScript application analysis against packaged fixtures. */
+export async function verifyPackageArtifactAndElectron({
   commands,
   cli,
   workspace,
@@ -16,14 +16,13 @@ export async function verifyPackageArtifact({
     workspace,
     environment,
   });
+  await verifyPackagedElectronApplication({
+    commands,
+    cli,
+    workspace,
+    environment,
+  });
   return { artifactArchive };
-}
-
-/** Run artifact and JavaScript application analysis against packaged fixtures. */
-export async function verifyPackageArtifactAndElectron(arguments_) {
-  const result = await verifyPackageArtifact(arguments_);
-  await verifyPackagedElectronApplication(arguments_);
-  return result;
 }
 
 const verifyPackagedArtifact = async ({
@@ -39,14 +38,14 @@ const verifyPackagedArtifact = async ({
   const artifactInspection = JSON.parse(
     await commands.run(
       cli,
-      ["inspect-artifact", artifactArchive, "--json"],
+      ["inspect-artifact", "--detail", "complete", artifactArchive, "--json"],
       environment,
     ),
   );
   const repeatedArtifactInspection = JSON.parse(
     await commands.run(
       cli,
-      ["inspect-artifact", artifactArchive, "--json"],
+      ["inspect-artifact", "--detail", "complete", artifactArchive, "--json"],
       environment,
     ),
   );
@@ -97,7 +96,13 @@ const verifyPackagedElectronApplication = async ({
   const applicationAnalysis = JSON.parse(
     await commands.run(
       cli,
-      ["analyze-javascript-application", applicationRoot, "--json"],
+      [
+        "analyze-javascript-application",
+        applicationRoot,
+        "--detail",
+        "complete",
+        "--json",
+      ],
       environment,
     ),
   );
@@ -112,7 +117,7 @@ const verifyPackagedElectronApplication = async ({
   const routedApplicationAnalysis = JSON.parse(
     await commands.run(
       cli,
-      ["analyze", applicationRoot, "--json"],
+      ["analyze", applicationRoot, "--detail", "complete", "--json"],
       environment,
     ),
   );

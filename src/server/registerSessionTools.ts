@@ -1,212 +1,149 @@
-import type { ArtifactResourceScope } from "../artifacts/ArtifactResourceScope.js";
-import type { BinarySessionPort } from "../application/binary/BinarySessionPort.js";
-import { binaryTargetSummary } from "../application/binary/BinaryTargetSummary.js";
-import {
-  getNavigationContext,
-  inspectAddressContext,
-} from "../application/AnalysisContextQueries.js";
-import type { ProviderAvailability } from "../application/AnalysisProvider.js";
-import type { AvailabilityPolicy } from "../application/CapabilityInventory.js";
-import { toolContract } from "../contracts/toolContracts.js";
-import type { AnalysisError } from "../domain/analysisErrorBase.js";
-import { ok, type Result } from "../domain/result.js";
-import type { Logger } from "pino";
+import type { CapabilityAvailabilityProbes } from "../application/CapabilityAvailability.js";
+import { runtimeNativeMatchingAllowance } from "../config/runtimeAnalysisSettings.js";
 import type { EvidenceMcpServer } from "./EvidenceMcpServer.js";
-import { logToolExecution } from "./toolLogging.js";
-import { toolRegistrationOptions } from "./toolRegistrationOptions.js";
-import { registerArtifactComparisonTool } from "./registerArtifactComparisonTool.js";
-import { registerBundleComparisonTool } from "./registerBundleComparisonTool.js";
-import { registerCloseLifecycleTool } from "./registerCloseLifecycleTool.js";
-import { registerFunctionComparisonTool } from "./registerFunctionComparisonTool.js";
-import { registerInvestigationTools } from "./registerInvestigationTools.js";
-import { registerNativeFunctionMatchingTool } from "./registerNativeFunctionMatchingTool.js";
-import {
-  registerEvidenceTools,
-  registerUnknownTools,
-} from "./registerSessionRecordTools.js";
-import {
-  registerSessionStatusTool,
-  type SessionAvailabilityProbes,
-} from "./registerSessionStatusTool.js";
+import type { ArtifactResourceScope } from "../resources/index.js";
+import type { BinarySessionPort } from "../application/binary/BinarySessionPort.js";
+import { ProcessCaptureResourceScope } from "../process/capture/ProcessCaptureLifecycle.js";
+import { ProcessCaptureError } from "../process/capture/ProcessCaptureError.js";
+import { AnalysisError } from "../domain/analysisErrorBase.js";
+import { err, ok } from "../domain/result.js";
+import type { Logger } from "pino";
+import type { ProviderAvailability } from "../ports/AnalysisProvider.js";
+import { registerServiceTools } from "./serviceToolBindings.js";
+import type { SessionLifecycleOptions } from "./sessionLifecycle.js";
+import type { SessionStatusToolOptions } from "./sessionStatusTool.js";
 import { sessionAvailabilityPolicy } from "./sessionAvailabilityPolicy.js";
+import type { AvailabilityPolicy } from "../application/CapabilityInventory.js";
+import { withAdmittedAnalysis } from "./analysisAdmission.js";
+import { errorMessage } from "../kernel/errorMessage.js";
+import type { ArtifactPathInspectionDependencies } from "../application/artifacts/ArtifactPathInspection.js";
 
-export interface LifecycleToolRegistration extends SessionAvailabilityProbes {
-  readonly server: EvidenceMcpServer;
-  readonly session: BinarySessionPort;
-  readonly logger: Logger;
-  readonly openContract: ReturnType<typeof toolContract<"open_binary">>;
-  readonly closeContract: ReturnType<typeof toolContract<"close_binary">>;
-  readonly statusContract: ReturnType<typeof toolContract<"binary_session">>;
-  readonly startedAt: string;
-  readonly availabilityPolicy: () => AvailabilityPolicy;
-  readonly closeProcessResources: () => Promise<Result<null, AnalysisError>>;
-}
+/** What the lifecycle and status tools of one session need. */
+interface LifecycleToolRegistration
+  extends SessionStatusToolOptions, SessionLifecycleOptions {}
 
-export interface SessionToolOptions extends Partial<SessionAvailabilityProbes> {
+/** Close, reset and status run outside analysis admission; the session orders them. */
+const registerLifecycleTools = (
+  registration: LifecycleToolRegistration,
+): void => {
+  registerServiceTools(
+    registration.server,
+    { sessionLifecycle: registration, sessionStatus: registration },
+    { logger: registration.logger },
+  );
+};
+
+/** Register MCP-only target lifecycle operations on a long-lived session. */
+export interface SessionToolOptions extends Partial<CapabilityAvailabilityProbes> {
   readonly artifactResources: ArtifactResourceScope;
+  /** Server environment snapshot that process capture resolves and inherits. */
   readonly environment: Readonly<NodeJS.ProcessEnv>;
+  /** The host process capture plans for and runs on. */
+  readonly platform: NodeJS.Platform;
   readonly startedAt?: string;
   readonly availabilityPolicy?: () => AvailabilityPolicy;
+  /** Inventories compare_artifacts path sources. */
+  readonly createArtifactPathInspection?: () => Promise<ArtifactPathInspectionDependencies>;
 }
 
-/** Register Android/native lifecycle, Evidence, comparison, and context tools. */
 export const registerSessionTools = (
   server: EvidenceMcpServer,
   session: BinarySessionPort,
   logger: Logger,
   options: SessionToolOptions,
 ): void => {
-  const openContract = toolContract("open_binary");
-  const closeContract = toolContract("close_binary");
-  const statusContract = toolContract("binary_session");
-  const exportContract = toolContract("export_evidence_bundle");
-  const importContract = toolContract("import_evidence_bundle");
-  const compareArtifactsContract = toolContract("compare_artifacts");
-  const compareFunctionsContract = toolContract("compare_functions");
-  const compareBundlesContract = toolContract("compare_bundles");
-  const snapshotContract = toolContract("get_evidence_bundle");
-
-  server.registerTool(
-    openContract.name,
-    toolRegistrationOptions(openContract),
-    async (input, context) => {
-      const snapshotPath = input.snapshot_path;
-      const opened = await logToolExecution(logger, openContract.name, () =>
-        session.open(input.path, {
-          signal: context.mcpReq.signal,
-          ...(input.format === undefined ? {} : { formatHint: input.format }),
-          ...(input.architecture === undefined
-            ? {}
-            : { architecture: input.architecture }),
-          ...(input.entry_point === undefined
-            ? {}
-            : { entryPoint: input.entry_point }),
-          ...(input.provider_id === undefined
-            ? {}
-            : { providerId: input.provider_id }),
-          ...(snapshotPath === undefined
-            ? {}
-            : {
-                loadSnapshot: () =>
-                  session.readAnalysisSnapshot(
-                    snapshotPath,
-                    context.mcpReq.signal,
-                  ),
-              }),
-        }),
-      );
-      return opened.ok
-        ? server.delivery.toCallToolResult(
-            { ok: true, value: binaryTargetSummary(opened.value) },
-            openContract,
-          )
-        : server.delivery.toCallToolResult(opened, openContract);
-    },
-  );
-
-  registerCloseLifecycleTool({
+  const processResources = new ProcessCaptureResourceScope();
+  registerLifecycleTools({
     ...options,
     server,
     session,
     logger,
-    openContract,
-    closeContract,
-    statusContract,
     startedAt: options.startedAt ?? new Date().toISOString(),
     availabilityPolicy: sessionAvailabilityPolicy(
       options.availabilityPolicy,
       {},
+      options.platform,
     ),
     androidAnalysisAvailability:
       options.androidAnalysisAvailability ?? missingAndroidAvailability,
-    closeProcessResources: async () => ok(null),
-  });
-  registerSessionStatusTool({
-    ...options,
-    server,
-    session,
-    contract: statusContract,
-    startedAt: options.startedAt ?? new Date().toISOString(),
-    availabilityPolicy: sessionAvailabilityPolicy(
-      options.availabilityPolicy,
-      {},
-    ),
-    androidAnalysisAvailability:
-      options.androidAnalysisAvailability ?? missingAndroidAvailability,
-  });
-
-  registerEvidenceTools({
-    server,
-    session,
-    resources: options.artifactResources,
-    exportContract,
-    importContract,
-    snapshotContract,
-  });
-  registerArtifactComparisonTool(
-    server,
-    session,
-    compareArtifactsContract,
-    options.artifactResources,
-  );
-  registerFunctionComparisonTool(server, session, compareFunctionsContract);
-  registerNativeFunctionMatchingTool(
-    server,
-    session,
-    logger,
-    options.environment,
-  );
-  registerBundleComparisonTool(
-    server,
-    session,
-    compareBundlesContract,
-    options.artifactResources,
-  );
-  registerInvestigationTools(server, session);
-  registerUnknownTools({ server, session });
-  registerContextTools(server, session);
-};
-
-const registerContextTools = (
-  server: EvidenceMcpServer,
-  session: BinarySessionPort,
-): void => {
-  const navigationContract = toolContract("get_navigation_context");
-  const addressContract = toolContract("inspect_address_context");
-  server.registerTool(
-    navigationContract.name,
-    toolRegistrationOptions(navigationContract),
-    async (input, context) => {
-      const admitted = await session.withAdmittedAnalysis(
-        navigationContract.name,
-        context.mcpReq.signal,
-        async (analysis) =>
-          server.delivery.toCallToolResult(
-            await getNavigationContext(analysis, input, context.mcpReq.signal),
-            navigationContract,
+    closeProcessResources: async () => {
+      try {
+        await processResources.retryCleanup();
+        return ok(null);
+      } catch (cause: unknown) {
+        if (cause instanceof AnalysisError) return err(cause);
+        return err(
+          new ProcessCaptureError(
+            "process capture cleanup remains incomplete",
+            {
+              cause,
+              reason: "cleanup_incomplete",
+              cleanup: {
+                reason: "process capture cleanup remains incomplete",
+                resources: ["process_capture_resources"],
+              },
+              executionFailure:
+                cause instanceof Error
+                  ? cause.message || cause.name
+                  : String(cause),
+            },
           ),
+        );
+      }
+    },
+  });
+  server.registerCloseHook(() => processResources.close(), {
+    failureMessage: "REA session cleanup failed",
+    alwaysAggregate: true,
+  });
+  server.registerTransportCloseHook(() => {
+    void processResources.close().catch((cause: unknown) => {
+      logger.error(
+        { error: errorMessage(cause) },
+        "Process capture cleanup failed during server shutdown",
       );
-      return admitted.ok
-        ? admitted.value
-        : server.delivery.toCallToolResult(admitted, navigationContract);
+    });
+  });
+  registerServiceTools(
+    server,
+    {
+      binaryTarget: session,
+      analysisContext: {},
+      processCapture: {
+        session,
+        environment: options.environment,
+        platform: options.platform,
+        resources: processResources,
+      },
+      sessionDerived: {
+        session,
+        resources: options.artifactResources,
+        createArtifactPathInspection: options.createArtifactPathInspection,
+      },
+      sessionRecords: { session, resources: options.artifactResources },
+    },
+    {
+      logger,
+      withAdmittedAnalysis: withAdmittedAnalysis({ kind: "session", session }),
     },
   );
-  server.registerTool(
-    addressContract.name,
-    toolRegistrationOptions(addressContract),
-    async (input, context) => {
-      const admitted = await session.withAdmittedAnalysis(
-        addressContract.name,
-        context.mcpReq.signal,
-        async (analysis) =>
-          server.delivery.toCallToolResult(
-            await inspectAddressContext(analysis, input, context.mcpReq.signal),
-            addressContract,
-          ),
-      );
-      return admitted.ok
-        ? admitted.value
-        : server.delivery.toCallToolResult(admitted, addressContract);
+  // Native matching records in the session itself and reads each accepted
+  // call's settings snapshot over the launch value.
+  registerServiceTools(
+    server,
+    {
+      nativeFunctionMatching: {
+        session,
+        allowance: runtimeNativeMatchingAllowance(
+          options.environment,
+          server.analysisSettings?.read,
+        ),
+      },
+    },
+    {
+      logger,
+      recordEvidence: (evidence) => session.recordEvidence(evidence),
+      withAdmittedAnalysis: withAdmittedAnalysis({ kind: "session", session }),
     },
   );
 };
@@ -214,7 +151,10 @@ const registerContextTools = (
 const missingAndroidAvailability = async (): Promise<ProviderAvailability> => ({
   status: "unavailable",
   code: "not_configured",
-  reason:
-    "Set REA_JADX_MCP_JAR to a caller-supplied jadx-headless-mcp 0.7.1 JAR and provide a full JDK on Linux, macOS, or Windows x64 with its matching bundled native controls.",
+  reason: "No Android JADX analysis provider is configured.",
+  // The Android boundary owns the versioned remediation; this composition
+  // default names no release so it cannot drift from the pinned engine.
+  remediation:
+    "Set REA_JADX_MCP_JAR to a caller-supplied jadx-headless-mcp JAR (rea doctor --provider jadx names its download URL and SHA-256) and provide a full JDK on Linux, macOS, or Windows x64 with its matching bundled native controls.",
   diagnostics: { configured: false },
 });

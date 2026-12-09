@@ -20,7 +20,7 @@
 
 > [!IMPORTANT]
 > Dieses Repository ist ein Android-only-Hard-Fork von
-> [morluto/rea](https://github.com/morluto/rea), basierend auf REA 6.8.0.
+> [morluto/rea](https://github.com/morluto/rea), basierend auf REA 7.0.0.
 > Es ist für den lokalen Source-Checkout ausgelegt und aktualisiert sich nicht
 > aus dem öffentlichen `rea-agents`-npm-Paket.
 
@@ -53,7 +53,7 @@ npm ci
 ```
 
 Für statische APK-Analyse werden ein vollständiges JDK 17 oder neuer und das
-vom Aufrufer bereitgestellte `jadx-headless-mcp-0.7.1-all.jar` benötigt.
+vom Aufrufer bereitgestellte `jadx-headless-mcp-0.8.0-all.jar` benötigt.
 Auswahl über `REA_JADX_MCP_JAR`; Java bei Bedarf über `JAVA_HOME`.
 
 Geräte-Workflows benötigen ein vom Aufrufer bereitgestelltes `adb`.
@@ -158,7 +158,7 @@ Feldhinweise `REA_MCP_INPUT_SCHEMA_PROFILE=full` setzen.
 
 | Ziel                | Ergebnis                                                                        | Voraussetzungen und Guide                                                       |
 | ------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| Android APKs        | Paket, SDK, Berechtigungen, Manifest, Klassen, Methoden, Referenzen, JNI        | JADX MCP JAR 0.7.1 und vollständiges JDK 17+; [Android](../android-analysis.md) |
+| Android APKs        | Paket, SDK, Berechtigungen, Manifest, Klassen, Methoden, Referenzen, JNI        | JADX MCP JAR 0.8.0 und vollständiges JDK 17+; [Android](../android-analysis.md) |
 | APK-Signaturen      | v1/v2/v3/v3.1, Zertifikate, Key-Rotation, Source Stamp und Digest-Konsistenz    | Eingebaute statische Prüfung; [Signaturen](../apk-signature.md)                 |
 | Android-Geräte      | Geräte, Pakete, Prozesse, Logs, Dateien, Screenshots, Bugreports und Mutationen | Aufrufer-`adb`; [ADB](../adb-device-analysis.md)                                |
 | Android-Ressourcen  | Dekodiertes Manifest, Metadaten, Sprachstrings und Abdeckung                    | Apktool 2.7.0+; [Apktool](../apktool-resource-analysis.md)                      |

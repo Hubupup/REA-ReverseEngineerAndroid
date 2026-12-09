@@ -1,11 +1,29 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
-import { createEvidence } from "../dist/domain/evidence.js";
+import { createEvidence } from "#dist/domain/evidence.js";
+import {
+  createEvidenceBundle,
+  serializeEvidenceBundle,
+} from "#dist/domain/evidenceBundle.js";
+import { unknownTarget } from "#dist/domain/targetIdentity.js";
 
-const ANDROID_ONLY = process.env.REA_ANDROID_ONLY === "1";
-
-/** Round-trip Evidence bundles; full builds also exercise reference import. */
+/**
+ * Round-trip historical reference import and evidence bundles.
+ * @param {{
+ *   readonly commands: {
+ *     run(
+ *       command: string,
+ *       arguments_: readonly string[],
+ *       environment?: NodeJS.ProcessEnv,
+ *     ): Promise<string>;
+ *   };
+ *   readonly cli: string;
+ *   readonly evidenceRoot: string;
+ *   readonly referenceRoot: string;
+ *   readonly environment: NodeJS.ProcessEnv;
+ * }} options
+ */
 export async function verifyPackageEvidence({
   commands,
   cli,
@@ -13,28 +31,23 @@ export async function verifyPackageEvidence({
   referenceRoot,
   environment,
 }) {
-  if (!ANDROID_ONLY) {
-    const referenceImport = JSON.parse(
-      await commands.run(
-        cli,
-        ["import-reference-source", referenceRoot, "--json"],
-        environment,
-      ),
-    );
-    if (
-      referenceImport.authority !== "historical-reference" ||
-      referenceImport.root_alias !== "$REFERENCE_ROOT" ||
-      referenceImport.relationships?.[0]?.resolution !== "internal" ||
-      JSON.stringify(referenceImport).includes("PACKAGE_SECRET_SENTINEL")
-    )
-      throw new Error("packaged historical reference import CLI failed");
-  }
-  const { createEvidenceBundle, serializeEvidenceBundle } = await import(
-    new URL("../dist/domain/evidenceBundle.js", import.meta.url)
+  const referenceImport = JSON.parse(
+    await commands.run(
+      cli,
+      ["import-reference-source", referenceRoot, "--json"],
+      environment,
+    ),
   );
+  if (
+    referenceImport.authority !== "historical-reference" ||
+    referenceImport.root_alias !== "$REFERENCE_ROOT" ||
+    referenceImport.relationships?.[0]?.resolution !== "internal" ||
+    JSON.stringify(referenceImport).includes("PACKAGE_SECRET_SENTINEL")
+  )
+    throw new Error("packaged historical reference import CLI failed");
   const sourceBundle = createEvidenceBundle([
     createEvidence(
-      undefined,
+      unknownTarget("not-observed"),
       { id: "package", name: "Package verifier", version: "1" },
       { operation: "health", parameters: {}, result: true },
     ),

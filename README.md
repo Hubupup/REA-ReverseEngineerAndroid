@@ -20,7 +20,7 @@
 
 > [!IMPORTANT]
 > This repository is an Android-only hard fork of
-> [morluto/rea](https://github.com/morluto/rea), based on REA 6.8.0.
+> [morluto/rea](https://github.com/morluto/rea), based on REA 7.0.0.
 > It is designed to be built and run from this local source checkout.
 > It is not updated from the public `rea-agents` npm package.
 
@@ -49,7 +49,7 @@ npm ci
 ```
 
 Static APK analysis also requires a full JDK 17 or newer and a caller-supplied
-`jadx-headless-mcp-0.7.1-all.jar`. Select the JAR with `REA_JADX_MCP_JAR` and,
+`jadx-headless-mcp-0.8.0-all.jar`. Select the JAR with `REA_JADX_MCP_JAR` and,
 when needed, select Java with `JAVA_HOME`.
 
 Device workflows require a caller-supplied `adb` binary. Select an explicit
@@ -73,7 +73,7 @@ node scripts/rea.mjs --help
 
 Windows JADX and Ghidra workflows use the packaged Windows x64 native controls
 under `native/windows/build/`. A source checkout can restore the matching
-artifact from the same `rea-agents@6.8.0` tarball using
+artifact from the same `rea-agents@7.0.0` tarball using
 [native/windows/README.md](native/windows/README.md).
 
 ### Set up your agent
@@ -162,7 +162,7 @@ the same canonical server contracts.
 
 | Target                | What REA:Reverse Engineer Android returns                                                                                                 | Requirements and guide                                                                            |
 | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| Android APKs          | Package identity, SDK and permission declarations, manifest components, classes, methods, references, JNI bindings, and decompiled output | Headless JADX MCP JAR 0.7.1 and a full JDK 17 or newer; [Android guide](docs/android-analysis.md) |
+| Android APKs          | Package identity, SDK and permission declarations, manifest components, classes, methods, references, JNI bindings, and decompiled output | Headless JADX MCP JAR 0.8.0 and a full JDK 17 or newer; [Android guide](docs/android-analysis.md) |
 | APK signatures        | v1/v2/v3/v3.1 signers, certificate fingerprints, key rotation, source stamp, and content-digest self-consistency                          | Built-in static inspection; [APK signature guide](docs/apk-signature.md)                          |
 | Android devices       | Devices, packages, processes, logs, files, screenshots, bugreports, app lifecycle, and explicit package/file mutations                    | Caller-supplied `adb`; [ADB guide](docs/adb-device-analysis.md)                                   |
 | Android resources     | Decoded manifest, resource metadata, locale string tables, package version facts, and bounded decode coverage                             | Caller-supplied Apktool 2.7.0 or newer; [Apktool guide](docs/apktool-resource-analysis.md)        |

@@ -11,7 +11,7 @@ update from the public `rea-agents` npm package.
   `package.json`.
 - npm from `package.json#packageManager`.
 - Android APK analysis: full JDK 17 or newer and
-  `jadx-headless-mcp-0.7.1-all.jar`.
+  `jadx-headless-mcp-0.8.0-all.jar`.
 - Android devices: `adb`.
 - Android resources: Apktool 2.7.0 or newer.
 - Native `.so` analysis: Ghidra or IDA.
@@ -38,7 +38,7 @@ built the checkout.
 Set the absolute JAR path:
 
 ```sh
-export REA_JADX_MCP_JAR=/absolute/path/jadx-headless-mcp-0.7.1-all.jar
+export REA_JADX_MCP_JAR=/absolute/path/jadx-headless-mcp-0.8.0-all.jar
 ```
 
 Set `JAVA_HOME` when Java 17 or newer is not selected by `PATH`.
@@ -179,7 +179,7 @@ Windows JADX, Ghidra, and owned-process workflows require the packaged native
 controls under `native/windows/build/`. The source tree does not generate them
 during `npm ci` or `npm run build:cached`.
 
-Restore the matching files from the exact `rea-agents@6.8.0` tarball or follow
+Restore the matching files from the exact `rea-agents@7.0.0` tarball or follow
 [native/windows/README.md](https://github.com/morluto/rea/blob/main/native/windows/README.md).
 
 ## Update the local fork

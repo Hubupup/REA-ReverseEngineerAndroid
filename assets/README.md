@@ -1,8 +1,7 @@
 # Plugin icon
 
-`rea-plugin.png` is a square adaptation of the left panel of
-REA:Reverse Engineer Android's GitHub social preview, retrieved on
-2026-10-28:
+`rea-plugin.png` is a square adaptation of the left panel of REA's GitHub
+social preview, retrieved on 2026-10-28:
 
 https://repository-images.githubusercontent.com/1209966933/1a3fef9a-be4b-41f4-8830-a94c0e8288cc
 

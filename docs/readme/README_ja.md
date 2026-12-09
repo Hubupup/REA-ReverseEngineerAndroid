@@ -20,7 +20,7 @@
 
 > [!IMPORTANT]
 > このリポジトリは [morluto/rea](https://github.com/morluto/rea) の
-> Android 専用ハードフォークで、REA 6.8.0 を基にしています。
+> Android 専用ハードフォークで、REA 7.0.0 を基にしています。
 > 現在のローカルソースチェックアウトからビルドして実行するためのもので、
 > 公開 `rea-agents` npm パッケージからは更新しません。
 
@@ -53,7 +53,7 @@ npm ci
 ```
 
 静的 APK 分析には完全な JDK 17 以降と、利用者が用意する
-`jadx-headless-mcp-0.7.1-all.jar` が必要です。JAR は
+`jadx-headless-mcp-0.8.0-all.jar` が必要です。JAR は
 `REA_JADX_MCP_JAR`、Java は必要に応じて `JAVA_HOME` で選択します。
 
 デバイスワークフローには利用者が用意する `adb` が必要です。
@@ -158,7 +158,7 @@ MCP は既定で compact input schema を使用します。完全なフィール
 
 | 対象                 | 返す内容                                                                      | 要件とガイド                                                             |
 | -------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| Android APK          | パッケージ、SDK、権限、manifest、クラス、メソッド、参照、JNI、デコンパイル    | JADX MCP JAR 0.7.1 と完全な JDK 17+; [Android](../android-analysis.md)   |
+| Android APK          | パッケージ、SDK、権限、manifest、クラス、メソッド、参照、JNI、デコンパイル    | JADX MCP JAR 0.8.0 と完全な JDK 17+; [Android](../android-analysis.md)   |
 | APK 署名             | v1/v2/v3/v3.1、証明書、キーローテーション、source stamp、digest 整合性        | 組み込み静的検査; [署名](../apk-signature.md)                            |
 | Android デバイス     | デバイス、パッケージ、プロセス、ログ、ファイル、スクリーンショット、bugreport | 利用者の `adb`; [ADB](../adb-device-analysis.md)                         |
 | Android リソース     | デコード済み manifest、メタデータ、文字列テーブル、locale、カバレッジ         | Apktool 2.7.0+; [Apktool](../apktool-resource-analysis.md)               |

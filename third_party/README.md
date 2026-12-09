@@ -7,15 +7,15 @@ is not copied into REA's domain or application code.
 ## jadx-headless-mcp
 
 - Source: <https://github.com/1013503897/jadx-headless-mcp>
-- Release: `v0.7.1`
-- Commit: `5844800a486d2248fa949b74c9896285f5b54de2`
+- Release: `v0.8.0`
+- Commit: `2b2a560e8035169f75e3c4f1695e773f9c0eebd0`
 - License: Apache-2.0
 - Release identity: `src/android/JadxRelease.ts`
 - REA integration: `src/android/`
 
 Normal builds and installed packages do not bundle the headless MCP JAR.
 Supply a separately obtained
-`jadx-headless-mcp-0.7.1-all.jar` through `REA_JADX_MCP_JAR`. REA never
+`jadx-headless-mcp-0.8.0-all.jar` through `REA_JADX_MCP_JAR`. REA never
 downloads or installs engines during an analysis operation.
 
 The audited release JAR is identified by SHA-256. A caller-supplied build that

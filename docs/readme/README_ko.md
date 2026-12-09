@@ -20,7 +20,7 @@
 
 > [!IMPORTANT]
 > 이 저장소는 [morluto/rea](https://github.com/morluto/rea)의 Android 전용
-> 하드 포크이며 REA 6.8.0을 기반으로 합니다. 현재 로컬 소스 체크아웃에서
+> 하드 포크이며 REA 7.0.0을 기반으로 합니다. 현재 로컬 소스 체크아웃에서
 > 빌드하고 실행하도록 설계되었으며 공개 `rea-agents` npm 패키지에서
 > 업데이트하지 않습니다.
 
@@ -53,7 +53,7 @@ npm ci
 ```
 
 정적 APK 분석에는 전체 JDK 17 이상과 호출자가 제공하는
-`jadx-headless-mcp-0.7.1-all.jar`가 필요합니다. JAR은 `REA_JADX_MCP_JAR`로,
+`jadx-headless-mcp-0.8.0-all.jar`가 필요합니다. JAR은 `REA_JADX_MCP_JAR`로,
 Java는 필요할 때 `JAVA_HOME`으로 선택합니다.
 
 기기 워크플로에는 호출자가 제공하는 `adb`가 필요합니다.
@@ -158,7 +158,7 @@ MCP는 기본적으로 compact input schema를 사용합니다. 전체 필드 �
 
 | 대상                | 반환 내용                                                              | 요구 사항 및 가이드                                                           |
 | ------------------- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| Android APK         | 패키지, SDK, 권한, manifest, 클래스, 메서드, 참조, JNI 및 디컴파일     | JADX MCP JAR 0.7.1 및 전체 JDK 17+; [Android](../android-analysis.md)         |
+| Android APK         | 패키지, SDK, 권한, manifest, 클래스, 메서드, 참조, JNI 및 디컴파일     | JADX MCP JAR 0.8.0 및 전체 JDK 17+; [Android](../android-analysis.md)         |
 | APK 서명            | v1/v2/v3/v3.1, 인증서, 키 로테이션, source stamp 및 digest 일관성      | 내장 정적 검사; [서명](../apk-signature.md)                                   |
 | Android 기기        | 기기, 패키지, 프로세스, 로그, 파일, 스크린샷, bugreport 및 명시적 변경 | 호출자 `adb`; [ADB](../adb-device-analysis.md)                                |
 | Android 리소스      | 디코딩된 manifest, 메타데이터, 문자열 테이블, locale 및 커버리지       | Apktool 2.7.0+; [Apktool](../apktool-resource-analysis.md)                    |

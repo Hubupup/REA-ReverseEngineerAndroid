@@ -1,7 +1,7 @@
 {
   "name": "rea-agents",
   "mcpName": "io.github.morluto/rea",
-  "version": "6.8.0",
+  "version": "7.0.0",
   "description": "Reverse engineer Android apps from your terminal or agent with one CLI and MCP server.",
   "license": "MIT",
   "imports": {
@@ -45,7 +45,7 @@
   "engines": {
     "node": "^22.23.4 || ^24.22.1 || >=26.12.1"
   },
-  "packageManager": "npm@11.16.0",
+  "packageManager": "npm@11.21.3",
   "files": [
     "dist/mcp",
     "dist/cli-runtime",
@@ -86,8 +86,7 @@
     ".claude-plugin/plugin.json",
     ".codex-plugin/plugin.json",
     ".codex-plugin/mcp.json",
-    "scripts/plugin-mcp-launcher.mjs",
-    "npm-shrinkwrap.json"
+    "scripts/plugin-mcp-launcher.mjs"
   ],
   "scripts": {
     "release:notes": "node scripts/release-notes.mjs",

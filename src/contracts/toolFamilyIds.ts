@@ -10,6 +10,31 @@ export const TOOL_FAMILY_IDS = [
   "enhanced",
   "native",
   "artifact",
+  "managed",
+  "firmware",
+  "uefi",
+  "android",
+  "pcap",
+  "flutter",
+  "frida",
+  "apktool",
+  "jeb",
+  "adb",
+  "browser",
+  "electron",
+  "javascript-runtime",
+  "application",
+  "session",
+] as const;
+
+export type ToolFamilyId = (typeof TOOL_FAMILY_IDS)[number];
+
+/** Families published by this Android-only fork, in catalog order. */
+export const ANDROID_PUBLIC_FAMILY_IDS = [
+  "direct",
+  "enhanced",
+  "native",
+  "artifact",
   "android",
   "flutter",
   "frida",
@@ -18,10 +43,33 @@ export const TOOL_FAMILY_IDS = [
   "adb",
   "application",
   "session",
-] as const;
+] as const satisfies readonly ToolFamilyId[];
 
-export type ToolFamilyId = (typeof TOOL_FAMILY_IDS)[number];
+const androidPublicFamilies: ReadonlySet<string> = new Set(
+  ANDROID_PUBLIC_FAMILY_IDS,
+);
 
 /** Whether a parsed selection value names a published tool family. */
 export const isToolFamilyId = (value: string): value is ToolFamilyId =>
   (TOOL_FAMILY_IDS as readonly string[]).includes(value);
+
+/** An absent selection advertises every tool. A selected scope admits known families only. */
+export const isToolFamilyAdvertised = (
+  selection: ReadonlySet<string> | undefined,
+  family: ToolFamilyId | undefined,
+): boolean =>
+  family !== undefined &&
+  androidPublicFamilies.has(family) &&
+  (selection === undefined || selection.has(family));
+
+/**
+ * Invoke one registrar per published family, in {@link TOOL_FAMILY_IDS} order.
+ * Both CLI and MCP pass a complete map; a new id fails those call sites.
+ * This module stays free of contract schemas so CLI startup can walk the list
+ * without loading every tool definition.
+ */
+export const registerToolFamilies = (registrars: {
+  readonly [Id in ToolFamilyId]: () => void;
+}): void => {
+  for (const id of ANDROID_PUBLIC_FAMILY_IDS) registrars[id]();
+};

@@ -16,53 +16,20 @@ import { parseEvidence } from "../dist/domain/evidence.js";
 import * as prompts from "./verify-package-prompts.mjs";
 import { verifyCompleteToolCatalog } from "./lib/verify-package-core.mjs";
 import { withVerifierCleanup } from "./lib/verifier-cleanup.mjs";
-
-const ANDROID_ONLY = process.env.REA_ANDROID_ONLY === "1";
-
-export const verifyMcpPromptSurface = async (
-  client,
-  mcpOptions,
-  androidOnly = ANDROID_ONLY,
-) => {
-  const observedPromptNames = await prompts.promptNames(client, mcpOptions);
-  if (androidOnly)
-    return {
-      mcpPrompts: observedPromptNames.length,
-      promptCompletion: false,
-      promptCompletionLifecycle: false,
-    };
-  await prompts.verifyPromptCatalog(
-    client,
-    mcpOptions,
-    prompts.names,
-    observedPromptNames,
-  );
-  await prompts.verifyPromptCompletion(client, mcpOptions, []);
-  return {
-    mcpPrompts: observedPromptNames.length,
-    promptCompletion: true,
-    promptCompletionLifecycle: true,
-  };
-};
+import { completeEvidenceClient } from "./lib/complete-evidence.mjs";
 
 const verifyMcpToolsAndPrompts = async (client, mcpOptions) => {
   await verifyCompleteToolCatalog(client, mcpOptions);
-  return verifyMcpPromptSurface(client, mcpOptions);
+  await prompts.verifyPromptCatalog(client, mcpOptions, prompts.names);
+  await prompts.verifyPromptCompletion(client, mcpOptions, []);
 };
 
-export const verifyMcpTargetFree = async (
-  client,
-  mcpOptions,
-  androidOnly = ANDROID_ONLY,
-) => {
+const verifyMcpTargetFree = async (client, mcpOptions) => {
   const result = await client.callTool(
     { name: "binary_session", arguments: {} },
     mcpOptions,
   );
   const status = requireMcpLifecycleResult(result, "binary_session");
-  if (!Array.isArray(status.tool_availability))
-    throw new Error("packaged target-free MCP omitted tool availability");
-  if (androidOnly) return;
   const currentDocument = status.tool_availability.find(
     ({ name }) => name === "current_document",
   );
@@ -137,7 +104,7 @@ const verifyMcpNonLinuxCurrentDocument = async (
   const batch = await client.callTool(
     {
       name: "batch_decompile",
-      arguments: { addresses: ["0x1000"] },
+      arguments: { detail: "complete", addresses: ["0x1000"] },
     },
     mcpOptions,
   );
@@ -205,14 +172,10 @@ const verifyMcpInlineArtifactEvidence = async (
   let outputRoot;
   try {
     const inspected = await client.callTool(
-      { name: "inspect_artifact", arguments: {} },
+      { name: "inspect_artifact", arguments: { detail: "complete" } },
       mcpOptions,
     );
-    assert.notEqual(
-      inspected.structuredContent,
-      undefined,
-      prompts.mcpText(inspected),
-    );
+    assert.notEqual(inspected.structuredContent, undefined);
     const source = parseEvidence(
       requireMcpOutput(inspected, "inspect_artifact"),
     );
@@ -226,11 +189,7 @@ const verifyMcpInlineArtifactEvidence = async (
       },
       mcpOptions,
     );
-    assert.notEqual(
-      compared.structuredContent,
-      undefined,
-      prompts.mcpText(compared),
-    );
+    assert.notEqual(compared.structuredContent, undefined);
     const comparison = parseEvidence(
       requireMcpOutput(compared, "compare_artifacts"),
     );
@@ -256,11 +215,7 @@ const verifyMcpInlineArtifactEvidence = async (
       { name: "extract_artifact", arguments: {} },
       mcpOptions,
     );
-    assert.notEqual(
-      extracted.structuredContent,
-      undefined,
-      prompts.mcpText(extracted),
-    );
+    assert.notEqual(extracted.structuredContent, undefined);
     const extraction = parseEvidence(
       requireMcpOutput(extracted, "extract_artifact"),
     );
@@ -324,16 +279,17 @@ export async function verifyPackageMcp({
   transport.stderr?.on("data", (chunk) => {
     mcpStderr += chunk.toString();
   });
-  const client = new Client({ name: "package-smoke", version: "1.0.0" });
-  let verification;
+  const client = completeEvidenceClient(
+    new Client({ name: "package-smoke", version: "1.0.0" }),
+  );
   await withVerifierCleanup(async () => {
     try {
       await client.connect(transport);
       const mcpOptions = { timeout: 15_000 };
-      verification = await verifyMcpToolsAndPrompts(client, mcpOptions);
+      await verifyMcpToolsAndPrompts(client, mcpOptions);
       await verifyMcpTargetFree(client, mcpOptions);
       await verifyMcpUnknownProvider(client, mcpOptions);
-      if (!ANDROID_ONLY) await verifyMcpBinaryLifecycle(client, mcpOptions);
+      await verifyMcpBinaryLifecycle(client, mcpOptions);
       await verifyMcpInlineArtifactEvidence(
         client,
         mcpOptions,
@@ -361,5 +317,4 @@ export async function verifyPackageMcp({
       }
     },
   ]);
-  return verification;
 }

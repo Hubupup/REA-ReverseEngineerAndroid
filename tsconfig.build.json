@@ -11,7 +11,10 @@
     "src/cliBuiltinArguments.ts",
     "src/mcpDoctor.ts",
     "src/composition/javascriptAnalysisWorkerProcess.ts",
-    "src/composition/webBundleAnalysisWorkerProcess.ts"
+    "src/composition/webBundleAnalysisWorkerProcess.ts",
+    "src/contracts/analysisErrorJsonSchema.ts",
+    "src/frida/frida-bindings.d.ts",
+    "src/types/graphql-stub.d.ts"
   ],
   "exclude": [
     "src/**/*.fixture.ts",

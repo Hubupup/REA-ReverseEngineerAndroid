@@ -1,141 +1,82 @@
 import { names } from "./catalog-core.mjs";
 
+/** Build tool-family counts and sorted tool-name lists. */
 export const toolFamilyCatalog = (sources) => {
+  const publicContracts =
+    sources.toolFamilies.contractsForToolFamilies(undefined);
+  const publicNames = new Set(publicContracts.map(({ name }) => name));
   const families = sources.toolFamilies.TOOL_FAMILY_DEFINITIONS.map(
     ({ id, surface, contracts }) => ({
       id,
       surface,
+      contracts: contracts.filter(({ name }) => publicNames.has(name)),
+    }),
+  )
+    .filter(({ contracts }) => contracts.length > 0)
+    .map(({ id, surface, contracts }) => ({
+      id,
+      surface,
       count: contracts.length,
       tools: names(contracts),
-    }),
-  );
+    }));
   const familyTotal = families.reduce(
     (total, family) => total + family.count,
     0,
   );
-  if (
-    familyTotal !== sources.toolContracts.TOOL_CONTRACTS.length ||
-    familyTotal !==
-      sources.catalogIdentity.FULL_CATALOG_IDENTITY.counts.mcp_tools
-  )
-    throw new Error("Tool family inventory does not match TOOL_CONTRACTS");
+  if (familyTotal !== publicContracts.length)
+    throw new Error("Tool family inventory does not match the Android allowlist");
   return { total: familyTotal, families };
 };
 
-const selectNames = (contracts, selected) => {
-  const wanted = new Set(selected);
-  return contracts.filter(({ name }) => wanted.has(name));
-};
-
+/** Derive provider capabilities from the same static declarations used by composition. */
 export const providerCatalog = (sources) => {
-  const contracts = sources.toolContracts.TOOL_CONTRACTS.filter(
-    ({ name }) =>
-      name !== "project_android_application_graph" &&
-      name !== "inspect_analysis_view",
+  const contractNames = new Set(
+    sources.toolFamilies
+      .contractsForToolFamilies(undefined)
+      .map(({ name }) => name),
   );
-  const ghidraOperations = new Set(sources.ghidraProvider.GHIDRA_OPERATIONS);
-  const idaOperations = new Set(sources.idaProvider.IDA_OPERATIONS);
-  return [
-    {
-      identity: sources.fridaProvider.FRIDA_PROVIDER_IDENTITY,
-      contracts: contracts.filter(({ name }) =>
-        [
-          "list_frida_devices",
-          "list_frida_processes",
-          "start_frida_session",
-          "load_frida_script",
-          "resume_frida_session",
-          "unload_frida_script",
-          "frida_session_status",
-          "close_frida_session",
-          "instrument_with_frida",
-        ].includes(name),
+  const providers = new Map();
+  for (const declaration of Object.values(
+    sources.capabilityDeclarations.CAPABILITY_DECLARATIONS,
+  )) {
+    for (const { identity, operations } of declaration.providers) {
+      let provider = providers.get(identity.id);
+      if (provider === undefined) {
+        provider = { ...identity, capabilities: new Set() };
+        providers.set(identity.id, provider);
+      } else if (
+        provider.name !== identity.name ||
+        provider.version !== identity.version
+      ) {
+        throw new TypeError(
+          `Provider ${identity.id} has conflicting source identities`,
+        );
+      }
+      let selectedOperations = operations;
+      if (!Array.isArray(operations)) {
+        const contracts =
+          sources.toolContracts.TOOL_CONTRACT_GROUPS[operations.group];
+        if (contracts === undefined)
+          throw new TypeError(
+            `Provider ${identity.id} declares an unknown contract group: ${operations.group}`,
+          );
+        selectedOperations = contracts.map(({ name }) => name);
+      }
+      for (const operation of selectedOperations) {
+        if (!contractNames.has(operation)) continue;
+        provider.capabilities.add(operation);
+      }
+    }
+  }
+  return [...providers.values()]
+    .filter(({ capabilities }) => capabilities.size > 0)
+    .map(({ id, name, version, capabilities }) => ({
+      id,
+      name,
+      version,
+      capabilities: [...capabilities].sort((left, right) =>
+        left.localeCompare(right),
       ),
-    },
-    {
-      identity: sources.ghidraProvider.GHIDRA_PROVIDER_IDENTITY,
-      contracts: contracts.filter(({ name }) => ghidraOperations.has(name)),
-    },
-    {
-      identity: sources.idaProvider.IDA_PROVIDER_IDENTITY,
-      contracts: contracts.filter(({ name }) => idaOperations.has(name)),
-    },
-    {
-      identity: sources.androidProvider.JADX_PROVIDER_IDENTITY,
-      contracts: selectNames(contracts, [
-        "inspect_android_package",
-        "search_android_classes",
-        "inspect_android_class",
-        "inspect_android_method",
-        "trace_android_references",
-        "inspect_android_jni_bindings",
-      ]),
-    },
-    {
-      identity: sources.apktoolProvider.APKTOOL_PROVIDER_IDENTITY,
-      contracts: selectNames(contracts, [
-        "inspect_apktool_client",
-        "decode_android_resources",
-      ]),
-    },
-    {
-      identity: sources.jebProvider.JEB_PROVIDER_IDENTITY,
-      contracts: selectNames(contracts, [
-        "inspect_jeb_client",
-        "open_jeb_project",
-        "list_jeb_units",
-        "decompile_jeb_item",
-      ]),
-    },
-    {
-      identity: sources.adbProvider.ADB_PROVIDER_IDENTITY,
-      contracts: contracts.filter(({ kind }) => kind === "adb-provider"),
-    },
-    {
-      identity: sources.flutterProvider.FLUTTER_PROVIDER_IDENTITY,
-      contracts: selectNames(contracts, [
-        "identify_flutter_build",
-        "inspect_dart_aot",
-      ]),
-    },
-    {
-      identity: sources.apkSignatureProvider.APK_SIGNATURE_PROVIDER_IDENTITY,
-      contracts: selectNames(contracts, ["inspect_apk_signature"]),
-    },
-    {
-      identity: sources.artifactProviders.ARTIFACT_GRAPH_PROVIDER,
-      contracts: selectNames(contracts, [
-        "inspect_artifact",
-        "extract_artifact",
-      ]),
-    },
-    {
-      identity: sources.artifactProviders.ELF_NOTES_PROVIDER,
-      contracts: selectNames(contracts, ["inspect_elf_notes"]),
-    },
-    {
-      identity: sources.artifactProviders.BYTE_ENTROPY_PROVIDER,
-      contracts: selectNames(contracts, ["inspect_byte_entropy"]),
-    },
-    {
-      identity: sources.artifactProviders.NATIVE_EXPORTS_PROVIDER,
-      contracts: selectNames(contracts, ["inspect_native_exports"]),
-    },
-    {
-      identity: sources.artifactProviders.ANDROID_APPLICATION_PROVIDER,
-      contracts: selectNames(contracts, ["project_android_application_graph"]),
-    },
-    {
-      identity: sources.artifactProviders.ANALYSIS_VIEW_PROVIDER,
-      contracts: selectNames(contracts, ["inspect_analysis_view"]),
-    },
-  ]
-    .map(({ identity, contracts: providerContracts }) => ({
-      id: identity.id,
-      name: identity.name,
-      version: identity.version,
-      capabilities: names(providerContracts),
     }))
-    .filter(({ capabilities }) => capabilities.length > 0)
     .sort((left, right) => left.id.localeCompare(right.id));
 };

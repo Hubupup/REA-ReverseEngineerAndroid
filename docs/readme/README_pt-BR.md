@@ -20,7 +20,7 @@
 
 > [!IMPORTANT]
 > Este repositório é um hard fork Android-only de
-> [morluto/rea](https://github.com/morluto/rea), baseado no REA 6.8.0.
+> [morluto/rea](https://github.com/morluto/rea), baseado no REA 7.0.0.
 > Ele foi projetado para ser compilado e executado a partir deste checkout
 > local e não se atualiza pelo pacote npm público `rea-agents`.
 
@@ -53,7 +53,7 @@ npm ci
 ```
 
 Análise estática de APK requer um JDK completo 17 ou superior e o JAR
-`jadx-headless-mcp-0.7.1-all.jar` fornecido pelo chamador. Selecione com
+`jadx-headless-mcp-0.8.0-all.jar` fornecido pelo chamador. Selecione com
 `REA_JADX_MCP_JAR` e, se necessário, use `JAVA_HOME`.
 
 Fluxos de dispositivo requerem um `adb` fornecido pelo chamador. Use
@@ -157,7 +157,7 @@ MCP usa schemas de entrada compactos por padrão. Defina
 
 | Alvo                | Resultado                                                                  | Requisitos e guia                                                                   |
 | ------------------- | -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| APKs Android        | Pacote, SDK, permissões, manifesto, classes, métodos, referências e JNI    | JADX MCP JAR 0.7.1 e JDK 17+; [Android](../android-analysis.md)                     |
+| APKs Android        | Pacote, SDK, permissões, manifesto, classes, métodos, referências e JNI    | JADX MCP JAR 0.8.0 e JDK 17+; [Android](../android-analysis.md)                     |
 | Assinaturas APK     | v1/v2/v3/v3.1, certificados, rotação de chave, source stamp e digests      | Inspeção estática integrada; [Assinaturas](../apk-signature.md)                     |
 | Dispositivos        | Dispositivos, pacotes, processos, logs, arquivos, screenshots e bugreports | `adb` do chamador; [ADB](../adb-device-analysis.md)                                 |
 | Recursos Android    | Manifesto decodificado, metadados, strings, locales e cobertura            | Apktool 2.7.0+; [Apktool](../apktool-resource-analysis.md)                          |

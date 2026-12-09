@@ -20,7 +20,7 @@
 
 > [!IMPORTANT]
 > Este repositorio es un hard fork Android-only de
-> [morluto/rea](https://github.com/morluto/rea), basado en REA 6.8.0.
+> [morluto/rea](https://github.com/morluto/rea), basado en REA 7.0.0.
 > Está diseñado para compilarse y ejecutarse desde este checkout local y no se
 > actualiza desde el paquete npm público `rea-agents`.
 
@@ -54,7 +54,7 @@ npm ci
 ```
 
 El análisis estático de APK requiere un JDK completo 17 o superior y el JAR
-`jadx-headless-mcp-0.7.1-all.jar` proporcionado por el usuario. Selecciónalo
+`jadx-headless-mcp-0.8.0-all.jar` proporcionado por el usuario. Selecciónalo
 con `REA_JADX_MCP_JAR` y usa `JAVA_HOME` cuando sea necesario.
 
 Los workflows de dispositivo requieren un `adb` proporcionado por el usuario.
@@ -160,7 +160,7 @@ MCP usa schemas de entrada compactos por defecto. Define
 
 | Objetivo            | Resultado                                                               | Requisitos y guía                                                                         |
 | ------------------- | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| APK Android         | Paquete, SDK, permisos, manifiesto, clases, métodos, referencias y JNI  | JADX MCP JAR 0.7.1 y JDK 17+; [Android](../android-analysis.md)                           |
+| APK Android         | Paquete, SDK, permisos, manifiesto, clases, métodos, referencias y JNI  | JADX MCP JAR 0.8.0 y JDK 17+; [Android](../android-analysis.md)                           |
 | Firmas APK          | v1/v2/v3/v3.1, certificados, rotación de clave, source stamp y digests  | Inspección estática integrada; [Firmas](../apk-signature.md)                              |
 | Dispositivos        | Dispositivos, paquetes, procesos, logs, archivos, capturas y bugreports | `adb` del usuario; [ADB](../adb-device-analysis.md)                                       |
 | Recursos Android    | Manifiesto decodificado, metadatos, strings, locales y cobertura        | Apktool 2.7.0+; [Apktool](../apktool-resource-analysis.md)                                |

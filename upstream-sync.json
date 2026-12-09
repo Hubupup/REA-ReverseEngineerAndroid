@@ -2,11 +2,18 @@
   "fork": "rea-android",
   "upstream": {
     "repository": "https://github.com/morluto/rea",
-    "snapshot": "6.8.0",
-    "baseline_note": "The original workspace snapshot had no Git metadata. This repository starts with the completed Android-only hard fork; select upstream changes manually by commit."
+    "snapshot": "7.0.0",
+    "baseline_note": "The original workspace snapshot had no Git metadata. This repository now uses the upstream 7.0.0 source tree as its reference and selectively publishes only the Android allowlist."
   },
   "allow": [
     "src/android/**",
+    "src/artifacts/Android*",
+    "src/domain/firmware/android*",
+    "src/domain/analysisView/android*",
+    "src/domain/analysisView/summarySchemas/android*",
+    "bridge/android/**",
+    "scripts/verify/android/**",
+    "scripts/fixtures/android/**",
     "src/adb/**",
     "src/apkSignature/**",
     "src/apktool/**",

@@ -217,7 +217,7 @@ Windows JADX, Ghidra, and owned-process workflows require the packaged native
 controls under `native/windows/build/`. The source tree does not generate those
 files during `npm ci` or `npm run build:cached`.
 
-Restore the matching files from the exact `rea-agents@6.8.0` tarball or follow
+Restore the matching files from the exact `rea-agents@7.0.0` tarball or follow
 [native/windows/README.md](native/windows/README.md). Keep generated build
 artifacts out of the source change.
 
