@@ -27,10 +27,7 @@ const headingSlug = (text: string): string =>
 
 describe("onboarding documentation product facts", () => {
   it("documents manual MCP registration with an absolute runtime and entry script", async () => {
-    const content = await readFile(
-      resolve("docs/getting-started/installation.md"),
-      "utf8",
-    );
+    const content = await readFile(resolve("docs/installation.md"), "utf8");
     expect(
       examples(content, ["json"]).map((value): unknown => JSON.parse(value)),
     ).toContainEqual(

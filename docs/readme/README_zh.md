@@ -10,6 +10,7 @@
 
 [![MCP 工具目录](https://img.shields.io/badge/MCP-117_Android_tools-5c4ee5?style=flat-square)](#tool-catalog)
 [![Node.js 要求](https://img.shields.io/badge/Node.js-24.22.1-339933?style=flat-square&logo=nodedotjs&logoColor=white)](#requirements)
+[![Featured in Awesome REA](https://img.shields.io/badge/Featured%20in-Awesome%20REA-f0b429)](https://github.com/AIshihzong/awesome-reverse-engineer-anything)
 [![MIT 许可证](https://img.shields.io/badge/license-MIT-f4c430?style=flat-square)](../../LICENSE)
 
 [快速开始](#quick-start) · [工作原理](#how-it-works) · [可分析内容](#what-you-can-analyze) · [提供方配置](#deep-analysis-providers) · [智能体设置](#set-up-your-agent) · [常见问题](#faq) · [文档](#documentation)
@@ -22,6 +23,9 @@
 > 本仓库是 [morluto/rea](https://github.com/morluto/rea) 的 Android 专用硬分叉，
 > 基于 REA 7.0.0。它设计为从当前本地源码检出构建和运行，
 > 不从公共 `rea-agents` npm 包更新。
+
+[morluto/rea](https://github.com/morluto/rea) 项目的说明通常也适用本项目，
+您可以访问 [https://rea.tools/zh-CN](https://rea.tools/zh-CN) 阅读使用说明。
 
 ---
 
@@ -165,26 +169,30 @@ MCP 默认使用紧凑输入 schema。客户端需要完整字段说明和嵌套
 | 原生库         | ELF 元数据、导出、伪代码、汇编、调用者、被调用者、引用、CFG 和函数 dossier | Ghidra 或 IDA；[原生分析](../native-investigation.md)                                |
 | APK 归档清单   | APK 成员清单、摘要、完整性观察、提取和 Android 应用图投影                  | 内置归档检查                                                                         |
 
-### Android support analysis
+### Android 支撑分析
 
-The default Android tool catalog remains the table above. The repository also documents Android support analysis that does not add a public MCP family:
+默认 Android 工具目录仍以上表为准。本仓库还记录了不会新增公开 MCP family 的
+Android 支撑分析：
 
-- [Android system images](../android-system-images.md): boot/vendor_boot/init_boot/recovery, DTB/DTBO, sparse images, super/dynamic partitions, AVB/vbmeta, OTA, A/B slots, kernel, SELinux, and init.
-- [SQLite databases](../sqlite-databases.md), [packet captures](../packet-captures.md), [process capture](../process-capture.md), and [recorded crashes](../recorded-crashes.md): Android app data, saved network traffic, runtime evidence, and crash triage.
-- [Devicetree](../devicetree.md), [kernel modules](../kernel-modules.md), [raw binary](../raw-binary.md), [Ghidra MIPS](../ghidra-mips.md), and [Ghidra RISC-V](../ghidra-riscv.md): Android system, boot-chain, device, and native-architecture context.
+- [Android 系统镜像](../android-system-images.md)：boot/vendor_boot/init_boot/recovery、DTB/DTBO、sparse 镜像、super/dynamic 分区、AVB/vbmeta、OTA、A/B 槽位、kernel、SELinux 和 init。
+- [SQLite 数据库](../sqlite-databases.md)、[数据包捕获](../packet-captures.md)、[进程捕获](../process-capture.md) 和 [崩溃记录](../recorded-crashes.md)：Android 应用数据、已保存的网络流量、运行时证据和崩溃归类。
+- [Devicetree](../devicetree.md)、[kernel module](../kernel-modules.md)、[raw binary](../raw-binary.md)、[Ghidra MIPS](../ghidra-mips.md) 和 [Ghidra RISC-V](../ghidra-riscv.md)：Android 系统、启动链、设备和原生架构上下文。
 
-### Cross-language Android artifacts
+### 跨语言 Android 产物
 
-Android apps can contain native and script-produced artifacts beyond Java/Kotlin and Flutter. These are supporting analysis, not new MCP families:
+Android 应用可以包含 Java/Kotlin 和 Flutter 之外的原生与脚本产物。这些属于支撑分析，
+不是新的 MCP family：
 
-- Unity Android: `libunity.so`, `libil2cpp.so`, `assets/bin/Data`, `global-metadata.dat`, resource packs, and native engine structures.
-- Godot Android: Godot native `.so` libraries, PCK/resource archives, compression metadata, and unresolved resources.
-- React Native: `libreactnativejni.so`, `libreactnative.so`, JavaScript bundles, and native bridge candidates.
-- Hermes: `libhermes.so`, Hermes bytecode, bundle paths, and version facts.
-- Go and Rust: Android native `.so` libraries with language runtime metadata, symbols, build strings, and panic or runtime tables.
-- Python: Android analysis helpers, fixtures, and toolchain support only; generic packaged-Python targets are not re-advertised.
+- Unity Android：`libunity.so`、`libil2cpp.so`、`assets/bin/Data`、`global-metadata.dat`、资源包和原生引擎结构。
+- Godot Android：Godot 原生 `.so` 库、PCK/资源归档、压缩元数据和未解析资源。
+- React Native：`libreactnativejni.so`、`libreactnative.so`、JavaScript bundle 和原生桥接候选项。
+- Hermes：`libhermes.so`、Hermes 字节码、bundle 路径和版本事实。
+- Go 和 Rust：带语言运行时元数据、符号、构建字符串以及 panic 或运行时表的 Android 原生 `.so` 库。
+- Python：仅限 Android 分析辅助、fixture 和工具链支持；不再重新公开通用的打包 Python 目标。
 
-Ghidra or IDA still performs native `.so` analysis. Unity, Godot, React Native, and Hermes provide Android context, APK member provenance, and supporting relationships; language or engine identification does not prove runtime loading or execution. See [cross-language Android libraries](../android-cross-language-libraries.md) and [native investigation](../native-investigation.md).
+原生 `.so` 分析仍由 Ghidra 或 IDA 执行。Unity、Godot、React Native 和 Hermes 提供
+Android 上下文、APK 成员溯源和支撑关系；语言或引擎识别不能证明运行时加载或执行。
+参见[跨语言 Android 库](../android-cross-language-libraries.md)和[原生分析](../native-investigation.md)。
 
 Android-only 服务不会注册浏览器、Electron、独立 JavaScript、Apple、
 HarmonyOS、桌面、固件、托管 .NET、RL 环境或其他非 Android family。
@@ -333,9 +341,11 @@ npm run build:cached
 ## 常见问题
 
 <details>
-<summary><strong>Do Unity, Godot, React Native, Hermes, Go, or Rust mentions add MCP tools?</strong></summary>
+<summary><strong>Unity、Godot、React Native、Hermes、Go 或 Rust 的提及会增加 MCP 工具吗？</strong></summary>
 
-No. They are Android support-analysis records. The public catalog remains limited to the documented Android families; adding a family or tool requires a new scope decision, contract, tests, and provider verification. See [MCP contracts](../mcp-contracts.md#tool-families).
+不会。它们是 Android 支撑分析记录。公开目录仍限于已记录的 Android family；
+新增 family 或工具需要新的范围决定、契约、测试和提供方验证。
+参见 [MCP 契约](../mcp-contracts.md#tool-families)。
 
 </details>
 
@@ -390,8 +400,6 @@ Android 原生库使用 Ghidra 或 IDA。此分支不注册 Hopper 或 Kuna。
 - [Frida 插桩](../frida-instrumentation.md)。
 - [原生分析](../native-investigation.md)。
 - [测试](../testing.md)和[架构图](../architecture.mermaid)。
-
-请按照 [SECURITY.md](../../SECURITY.md) 报告漏洞。
 
 ## 免责声明
 

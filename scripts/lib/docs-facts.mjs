@@ -186,19 +186,14 @@ export const readmeFactIssues = async (root) => {
         issues,
         path,
         content,
-        "(docs/getting-started/installation.md#supported-agents)",
+        "(docs/installation.md#supported-agents)",
       );
+      requireText(issues, path, content, "(docs/installation.md#mcp-registry)");
       requireText(
         issues,
         path,
         content,
-        "(docs/getting-started/installation.md#mcp-registry)",
-      );
-      requireText(
-        issues,
-        path,
-        content,
-        "(docs/reference/mcp-contracts.md#generated-catalog)",
+        "(docs/mcp-contracts.md#generated-catalog)",
       );
     }
   }
@@ -237,7 +232,7 @@ export const documentationFactIssues = async (root, catalog) => {
     ...(await literalToolCountIssues(root)),
     ...(await readmeFactIssues(root)),
   ];
-  const installationPath = "docs/getting-started/installation.md";
+  const installationPath = "docs/installation.md";
   const installation = await readFile(join(root, installationPath), "utf8");
   for (const client of catalog.setup_clients)
     requireText(issues, installationPath, installation, client.display_name);

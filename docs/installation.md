@@ -119,12 +119,7 @@ Frida according to the host and target requirements.
 
 ## Set up an agent
 
-Supported setup clients are Claude Code, Claude Desktop, Codex, Cursor,
-Gemini CLI, Windsurf, Devin, OpenCode, Antigravity, GitHub Copilot CLI,
-Command Code, Qwen Code, Kimi Code, VS Code, Trae, WorkBuddy, Grok Build, OMP,
-Pi, Hermes, Qoder, Factory Droid, ZCode, DeepSeek Harness, FreeBuff, and Grok Bot.
-The generated client list is recorded in
-[docs/public/product-catalog.json](public/product-catalog.json).
+Run setup from this source checkout:
 
 ```sh
 node scripts/rea.mjs setup
@@ -133,8 +128,81 @@ node scripts/rea.mjs setup
 Review the proposed client changes before approving. Setup creates backups and
 installs the Android-only `reverse-engineer-anything` skill.
 
-For manual stdio registration, point the client at the absolute Node.js
-executable and this checkout's `scripts/rea.mjs`:
+<a id="supported-agents"></a>
+
+## Supported agents
+
+Setup can configure these clients for this fork's local MCP server. The
+generated client list is recorded in
+[docs/public/product-catalog.json](public/product-catalog.json).
+
+| Client                    | `--client` value        |
+| ------------------------- | ----------------------- |
+| Claude Code               | `claude_code`           |
+| Claude Desktop            | `claude_desktop`        |
+| Codex                     | `codex`                 |
+| Cursor                    | `cursor`                |
+| CodeBuddy                 | `codebuddy`             |
+| Cline CLI                 | `cline`                 |
+| Gemini CLI                | `gemini_cli`            |
+| Windsurf                  | `windsurf`              |
+| Devin                     | `devin`                 |
+| OpenCode                  | `opencode`              |
+| Antigravity               | `antigravity`           |
+| GitHub Copilot            | `copilot_cli`           |
+| Command Code              | `commandcode`           |
+| Qwen Code                 | `qwen_code`             |
+| Kimi Code                 | `kimi`                  |
+| VS Code (Local harness)   | `vscode`                |
+| Trae                      | `trae`                  |
+| WorkBuddy                 | `workbuddy`             |
+| LM Studio                 | `lm_studio`             |
+| Grok Build                | `grok_build`            |
+| OMP                       | `omp`                   |
+| Pi                        | `pi`                    |
+| Hermes                    | `hermes`                |
+| Qoder                     | `qoder`                 |
+| Factory Droid             | `droid`                 |
+| ZCode                     | `zcode`                 |
+| DeepSeek Harness          | `dsh`                   |
+| FreeBuff                  | `freebuff`              |
+| Cline VS Code extension   | `cline_vscode`          |
+| Cline in VS Code Insiders | `cline_vscode_insiders` |
+| Cline in VSCodium         | `cline_vscodium`        |
+| Cline in Cursor           | `cline_cursor`          |
+| Cline in Windsurf         | `cline_windsurf`        |
+| Kiro                      | `kiro`                  |
+| Mastra Code               | `mastracode`            |
+| Zed                       | `zed`                   |
+| Amp                       | `amp`                   |
+| MCPorter                  | `mcporter`              |
+| fx                        | `fx`                    |
+| Junie                     | `junie`                 |
+| Goose                     | `goose`                 |
+| Kilo Code                 | `kilo`                  |
+| Grok Bot                  | `grok_bot`              |
+
+Setup never selects `mcporter` from detection, because MCPorter already imports
+the registrations setup writes for other clients; select it with
+`--client mcporter`.
+
+<a id="mcp-registry"></a>
+
+## MCP Registry
+
+The package keeps the upstream `mcpName` `io.github.morluto/rea` for
+installation compatibility. Registry discovery resolves the published
+`rea-agents` npm package, which is not this fork; a registration that resolves
+through a package runner does not run this checkout.
+
+For supported clients, prefer `node scripts/rea.mjs setup`: it records the
+absolute JavaScript runtime and this checkout's entry script, so client starts
+use this installation directly without running npm or Bun package resolution in
+the client's working directory. Registry clients control their own package
+acquisition and cannot name local absolute paths.
+
+For manual stdio configuration, substitute this checkout's absolute paths (use
+the command shown in a setup dry-run):
 
 ```json
 {
@@ -146,6 +214,19 @@ executable and this checkout's `scripts/rea.mjs`:
   }
 }
 ```
+
+Run current setup to migrate recognized older `npx`/`bunx` registrations, with
+backups, then restart the client. Unrelated or unidentified registrations
+remain untouched.
+
+If setup itself runs from a package-runner cache, the registration depends on
+that cache entry and the selected runtime remaining installed. Removing either
+makes startup fail; it does not download or resolve another package. Doctor
+reports a registration of another installation as owned but stale, and setup
+refreshes it with a backup when its script still resolves to the CLI script an
+installed `node_modules/rea-agents/package.json` names. Other removed
+installations leave ownership unknown: restore the same installation first, or
+manually remove the confirmed REA registration before running setup again.
 
 Restart or reconnect the client after setup.
 

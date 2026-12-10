@@ -10,6 +10,7 @@
 
 [![MCP tool catalog](https://img.shields.io/badge/MCP-117_Android_tools-5c4ee5?style=flat-square)](#tool-catalog)
 [![Node.js requirements](https://img.shields.io/badge/Node.js-24.22.1-339933?style=flat-square&logo=nodedotjs&logoColor=white)](#requirements)
+[![Featured in Awesome REA](https://img.shields.io/badge/Featured%20in-Awesome%20REA-f0b429)](https://github.com/AIshihzong/awesome-reverse-engineer-anything)
 [![MIT license](https://img.shields.io/badge/license-MIT-f4c430?style=flat-square)](LICENSE)
 
 [Quick start](#quick-start) · [How it works](#how-it-works) · [What you can analyze](#what-you-can-analyze) · [Provider setup](#deep-analysis-providers) · [Agent setup](#set-up-your-agent) · [FAQ](#faq) · [Documentation](#documentation)
@@ -23,6 +24,10 @@
 > [morluto/rea](https://github.com/morluto/rea), based on REA 7.0.0.
 > It is designed to be built and run from this local source checkout.
 > It is not updated from the public `rea-agents` npm package.
+
+The documentation of [morluto/rea](https://github.com/morluto/rea) usually
+applies to this project as well; you can read the usage documentation at
+[https://rea.tools/zh-CN](https://rea.tools/zh-CN).
 
 ---
 
@@ -409,9 +414,9 @@ or Frida.
 ## Documentation
 
 - [Android content audit](docs/maintenance/android-content-audit.json): per-path restoration and deletion decisions.
-- [Supported agents](docs/getting-started/installation.md#supported-agents),
-  [MCP registry](docs/getting-started/installation.md#mcp-registry), and
-  [generated catalog](docs/reference/mcp-contracts.md#generated-catalog):
+- [Supported agents](docs/installation.md#supported-agents),
+  [MCP registry](docs/installation.md#mcp-registry), and
+  [generated catalog](docs/mcp-contracts.md#generated-catalog):
   setup surfaces and the current tool inventory.
 
 - [Installation and setup](docs/installation.md): client registration,
@@ -447,8 +452,6 @@ or Frida.
   lanes.
 - [Architecture](docs/architecture.mermaid): selected dependency and ownership
   paths.
-
-Report vulnerabilities according to [SECURITY.md](SECURITY.md).
 
 ## Disclaimer
 

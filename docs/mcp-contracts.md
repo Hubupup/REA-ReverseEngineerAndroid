@@ -121,3 +121,22 @@ GPU, Hopper, Kuna, Cutter, GDB, Rizin, or objdump family tools. SQLite, saved
 packet captures, process/crash evidence, devicetree, raw binary regions,
 kernel modules, and legacy native architectures may appear in support
 documentation without being advertised as MCP tools.
+
+<a id="generated-catalog"></a>
+
+## Generated catalog
+
+Run `npm run docs:generate` in this source checkout to generate the
+machine-readable catalog at `docs/public/product-catalog.json`. It records the
+package identity, the published tool families and their tool names, the
+composed providers, the supported setup clients, and the primary CLI command
+inventory for the source revision that generated it.
+
+The generated file is the authority for those inventories. Hand-written prose
+should link to it rather than restate a tool count, which goes stale when a
+tool is added. Run `npm run docs:build` and `npm run docs:preview` to serve it
+locally at `/rea/product-catalog.json`.
+
+For a running server, use `binary_session` for catalog identity and tool
+availability. The live `tools/list` result remains the authority for exact
+advertised schemas.
