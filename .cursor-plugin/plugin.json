@@ -1,7 +1,7 @@
 {
   "name": "rea",
   "version": "7.0.0",
-  "description": "Reverse engineer anything with agents, from app behavior down to native binaries.",
+  "description": "Reverse engineer Android apps with agents, from APK structure down to native libraries.",
   "author": {
     "name": "morluto",
     "url": "https://github.com/morluto"
@@ -12,6 +12,8 @@
   "keywords": [
     "reverse-engineering",
     "binary-analysis",
+    "android",
+    "apk",
     "decompiler",
     "mcp-server"
   ],

@@ -212,7 +212,9 @@ sera décodé.
 L’analyse des `.so` natifs utilise Ghidra ou IDA :
 
 ```sh
-node scripts/rea.mjs analyze /absolute/path/libexample.so --provider-id ghidra
+node scripts/rea.mjs analyze /absolute/path/libexample.so \
+  --provider-id ghidra
+
 node scripts/rea.mjs decompile /absolute/path/libexample.so \
   --procedure Java_com_example_Native_run \
   --provider-id ghidra
@@ -237,7 +239,9 @@ Pour un build R8/ProGuard, passez un `mapping_path` absolu :
 
 ```sh
 node scripts/rea.mjs inspect-android-class /absolute/path/application.apk \
-  a.b --mapping-path /absolute/path/mapping.txt --detail summary \
+  a.b \
+  --mapping-path /absolute/path/mapping.txt \
+  --detail summary \
   --evidence_output /absolute/path/class-evidence.json
 ```
 
@@ -270,7 +274,9 @@ Frida suit le même modèle :
 node scripts/rea.mjs list-frida-devices
 node scripts/rea.mjs list-frida-processes --device-id emulator-5554
 node scripts/rea.mjs instrument-with-frida \
-  --device-id emulator-5554 --pid 1234 --script-file /absolute/path/hook.js
+  --device-id emulator-5554 \
+  --pid 1234 \
+  --script-file /absolute/path/hook.js
 ```
 
 Les scripts Frida peuvent lire ou modifier la mémoire et le comportement de la
@@ -374,6 +380,8 @@ applique sa propre politique de données.
 ## Documentation
 
 - [Android content audit](../maintenance/android-content-audit.json): per-path restoration and deletion decisions.
+
+- [Agents pris en charge](../getting-started/installation.md#supported-agents), [registre MCP](../getting-started/installation.md#mcp-registry) et [catalogue généré](../reference/mcp-contracts.md#generated-catalog) : surfaces de configuration et inventaire actuel des outils.
 
 - [Analyse de prise en charge Android](../android-system-images.md), [bibliothèques multilingues](../android-cross-language-libraries.md), [bases SQLite](../sqlite-databases.md), [captures réseau](../packet-captures.md), [capture de processus](../process-capture.md) et [rapports de crash](../recorded-crashes.md) : documentation de support qui n’ajoute pas de famille MCP publique.
 

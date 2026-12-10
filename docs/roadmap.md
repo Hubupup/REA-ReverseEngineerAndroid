@@ -29,6 +29,6 @@ Provider and platform claims require the corresponding real verification lane
 for JADX, ADB, Apktool, Flutter, Frida, JEB, Ghidra, or IDA. Source-only
 support, mocks, and synthetic fixtures do not establish real engine behavior.
 
-The catalog remains at or below 120 advertised tools. Removed families and
+The catalog remains at or below the advertised catalog limit. Removed families and
 providers stay unavailable unless a separate Android-specific scope decision,
 public contract, tests, documentation, and package inventory are added.

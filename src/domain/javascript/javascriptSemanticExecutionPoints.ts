@@ -573,11 +573,8 @@ const classifiers: {
   DoExpression: unsupported,
   ModuleExpression: unsupported,
   TopicReference: unsupported,
-  TSNamedTupleMember: unsupported,
-  ...({
-    StructBody: unsupported,
-    StructDeclaration: unsupported,
-  } as unknown as Record<string, never>),
+  StructBody: unsupported,
+  StructDeclaration: unsupported,
 };
 
 const isTypeOnly = (node: t.Node): node is TypeOnlyNode =>

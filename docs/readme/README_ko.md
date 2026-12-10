@@ -205,9 +205,12 @@ Android APK 코드는 `src/android/`를 통해 호출자가 제공하는 headles
 네이티브 `.so` 분석은 Ghidra 또는 IDA를 사용합니다.
 
 ```sh
-node scripts/rea.mjs analyze /absolute/path/libexample.so --provider-id ghidra
+node scripts/rea.mjs analyze /absolute/path/libexample.so \
+  --provider-id ghidra
+
 node scripts/rea.mjs decompile /absolute/path/libexample.so \
-  --procedure Java_com_example_Native_run --provider-id ghidra
+  --procedure Java_com_example_Native_run \
+  --provider-id ghidra
 ```
 
 `doctor --provider ghidra`, `--provider ida` 또는 `--provider jadx`로
@@ -227,7 +230,9 @@ R8/ProGuard 빌드에는 절대 `mapping_path`를 전달합니다.
 
 ```sh
 node scripts/rea.mjs inspect-android-class /absolute/path/application.apk \
-  a.b --mapping-path /absolute/path/mapping.txt --detail summary \
+  a.b \
+  --mapping-path /absolute/path/mapping.txt \
+  --detail summary \
   --evidence_output /absolute/path/class-evidence.json
 ```
 
@@ -260,7 +265,9 @@ Frida:
 node scripts/rea.mjs list-frida-devices
 node scripts/rea.mjs list-frida-processes --device-id emulator-5554
 node scripts/rea.mjs instrument-with-frida \
-  --device-id emulator-5554 --pid 1234 --script-file /absolute/path/hook.js
+  --device-id emulator-5554 \
+  --pid 1234 \
+  --script-file /absolute/path/hook.js
 ```
 
 Frida script는 대상 메모리와 동작을 읽거나 변경할 수 있습니다. 세션을 닫으면
@@ -363,6 +370,8 @@ Ghidra 또는 IDA입니다. Hopper와 Kuna는 등록되지 않습니다.
 ## 문서
 
 - [Android content audit](../maintenance/android-content-audit.json): per-path restoration and deletion decisions.
+
+- [지원되는 에이전트](../getting-started/installation.md#supported-agents), [MCP 레지스트리](../getting-started/installation.md#mcp-registry) 및 [생성된 카탈로그](../reference/mcp-contracts.md#generated-catalog): 설정 표면과 현재 도구 인벤토리.
 
 - [Android 지원 분석](../android-system-images.md), [다국어 라이브러리](../android-cross-language-libraries.md), [SQLite 데이터베이스](../sqlite-databases.md), [패킷 캡처](../packet-captures.md), [프로세스 캡처](../process-capture.md), [충돌 기록](../recorded-crashes.md): 공개 MCP family를 추가하지 않는 지원 문서입니다.
 

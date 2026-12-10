@@ -48,6 +48,8 @@ export const verifyAndroidMetadata = async ({
       javac,
       [
         ...jvmArguments.map((argument) => `-J${argument}`),
+        "-encoding",
+        "UTF-8",
         "-classpath",
         jar,
         "-d",

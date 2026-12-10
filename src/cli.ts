@@ -10,6 +10,7 @@ import {
 } from "./cli/cliCommandRegistrations.js";
 import type { CliResultOutput } from "./cli/cliResultOutput.js";
 import { createCliShell } from "./cli/cliShell.js";
+import { CLI_COMMAND_NAMES } from "./contracts/catalog/catalogIdentity.js";
 import type { CliInstance } from "./cli/types.js";
 import { createDirectAnalysis } from "./composition/directAnalysis.js";
 import * as setupModule from "./cli/setupCommands.js";
@@ -77,6 +78,8 @@ import * as applicationModule from "./cli/applicationCommands.js";
 import * as nativeFunctionMatchingModule from "./cli/nativeFunctionMatchingCommands.js";
 
 export { closeCliResources } from "./cli/cliResources.js";
+
+const PUBLIC_CLI_COMMAND_NAMES = new Set(CLI_COMMAND_NAMES);
 
 const CLI_COMMAND_MODULES: CliCommandModules = {
   setup: setupModule,
@@ -164,6 +167,7 @@ export const createCli = (
     fridaInstrumentation,
     savedDefaults,
     createAnalysis: createDirectAnalysis,
+    commandNames: PUBLIC_CLI_COMMAND_NAMES,
     registrations: CLI_REGISTRATION_ORDER.map((id) => ({
       registration: CLI_COMMAND_REGISTRATIONS[id],
       module: CLI_COMMAND_MODULES[id],

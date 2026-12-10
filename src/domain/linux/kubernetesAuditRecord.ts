@@ -1,7 +1,5 @@
 import { getManyValues, isMany, none, type Many } from "stream-chain/defs.js";
-import jsonParser, {
-  type Token,
-} from "stream-json/core/parser.js";
+import { jsonParser, type Token } from "stream-json/core/parser.js";
 import { MAX_KUBERNETES_AUDIT_LINE_BYTES } from "../artifactReaderLimits.js";
 import { isHostLimitFailure } from "../parseFailure.js";
 
@@ -607,7 +605,7 @@ export const parseKubernetesAuditLine = (
     streamValues: false,
     jsonStreaming: false,
     maxDepth: KUBERNETES_AUDIT_JSON_DEPTH,
-  } as any) as AuditJsonTokenizer;
+  }) as AuditJsonTokenizer;
   const feed = (chunk: string | typeof none): void => {
     const produced = tokens(chunk);
     if (isMany(produced))

@@ -55,65 +55,71 @@ export async function verifyPackagePack({ root, workspace, commands }) {
     JSON.parse(await readFile(join(root, "package.json"), "utf8")),
     JSON.parse(await readFile(join(root, "package-lock.json"), "utf8")),
   );
+  const sourceManagedPackage = !packageJson.files?.includes(
+    "npm-shrinkwrap.json",
+  );
+  if (sourceManagedPackage) delete packageJson.bundleDependencies;
   await writeFile(
     join(stagingDirectory, "package.json"),
     `${JSON.stringify(packageJson, null, 2)}\n`,
   );
-  await writeFile(
-    join(stagingDirectory, "npm-shrinkwrap.json"),
-    `${JSON.stringify(shrinkwrap, null, 2)}\n`,
-  );
-  // Materialize exactly the locked runtime tree without executing installers.
-  await commands.installWithoutScripts(
-    "ci",
-    ["--omit=dev", "--no-audit", "--no-fund"],
-    { cwd: stagingDirectory },
-  );
-  // npm ci filters foreign-platform optional packages. Include the exact locked
-  // native archives every supported host needs (PTY, XZ decoder, ...), without
-  // re-resolving the installed dependency tree.
-  const platformPackages = pluginPlatformPackages(shrinkwrap);
-  const platformDirectory = join(workspace, "plugin-platform-packages");
-  await mkdir(platformDirectory);
-  for (const locked of platformPackages) {
-    const destination = join(stagingDirectory, locked.path);
-    if (
-      await access(destination).then(
-        () => true,
-        (cause) => {
-          if (cause.code !== "ENOENT") throw cause;
-          return false;
-        },
-      )
-    )
-      continue;
-    const [archive] = JSON.parse(
-      (
-        await commands.execNpm(
-          [
-            "pack",
-            "--ignore-scripts",
-            "--json",
-            "--pack-destination",
-            platformDirectory,
-            `${locked.name}@${locked.version}`,
-          ],
-          { cwd: platformDirectory },
-        )
-      ).stdout,
+  if (!sourceManagedPackage) {
+    await writeFile(
+      join(stagingDirectory, "npm-shrinkwrap.json"),
+      `${JSON.stringify(shrinkwrap, null, 2)}\n`,
     );
-    if (archive.integrity !== locked.integrity)
-      throw new Error(
-        `Plugin platform archive differs from the lock: ${locked.name}`,
+    // Materialize exactly the locked runtime tree without executing installers.
+    await commands.installWithoutScripts(
+      "ci",
+      ["--omit=dev", "--no-audit", "--no-fund"],
+      { cwd: stagingDirectory },
+    );
+    // npm ci filters foreign-platform optional packages. Include the exact locked
+    // native archives every supported host needs (PTY, XZ decoder, ...), without
+    // re-resolving the installed dependency tree.
+    const platformPackages = pluginPlatformPackages(shrinkwrap);
+    const platformDirectory = join(workspace, "plugin-platform-packages");
+    await mkdir(platformDirectory);
+    for (const locked of platformPackages) {
+      const destination = join(stagingDirectory, locked.path);
+      if (
+        await access(destination).then(
+          () => true,
+          (cause) => {
+            if (cause.code !== "ENOENT") throw cause;
+            return false;
+          },
+        )
+      )
+        continue;
+      const [archive] = JSON.parse(
+        (
+          await commands.execNpm(
+            [
+              "pack",
+              "--ignore-scripts",
+              "--json",
+              "--pack-destination",
+              platformDirectory,
+              `${locked.name}@${locked.version}`,
+            ],
+            { cwd: platformDirectory },
+          )
+        ).stdout,
       );
-    await mkdir(destination, { recursive: true });
-    await commands.exec("tar", [
-      "-xzf",
-      join(platformDirectory, archive.filename),
-      "-C",
-      destination,
-      "--strip-components=1",
-    ]);
+      if (archive.integrity !== locked.integrity)
+        throw new Error(
+          `Plugin platform archive differs from the lock: ${locked.name}`,
+        );
+      await mkdir(destination, { recursive: true });
+      await commands.exec("tar", [
+        "-xzf",
+        join(platformDirectory, archive.filename),
+        "-C",
+        destination,
+        "--strip-components=1",
+      ]);
+    }
   }
   const tarball = join(
     packDirectory,
@@ -160,31 +166,43 @@ export async function verifyPackagePack({ root, workspace, commands }) {
   const packedManifest = await readPackedJson("package/package.json");
   if (packedManifest.mcpName !== "io.github.morluto/rea")
     throw new Error("package did not retain its MCP Registry ownership marker");
-  const packedLock = await readPackedJson("package/npm-shrinkwrap.json");
   if (
     packedManifest.overrides !== undefined ||
-    packedManifest.devDependencies !== undefined ||
-    ![2, 3].includes(packedLock.lockfileVersion) ||
-    packedLock.version !== packedManifest.version ||
-    packedLock.packages?.[""].version !== packedManifest.version ||
-    JSON.stringify(packedLock.packages?.[""].dependencies) !==
-      JSON.stringify(packedManifest.dependencies) ||
-    JSON.stringify(packedLock.packages?.[""].optionalDependencies) !==
-      JSON.stringify(packedManifest.optionalDependencies)
+    packedManifest.devDependencies !== undefined
   )
-    throw new Error(
-      "package is not installable under the Claude plugin dependency policy",
-    );
-  for (const dependency of Object.keys(packedManifest.dependencies))
+    throw new Error("package retained development-only manifest fields");
+  if (sourceManagedPackage) {
+    if (packedFileSet.has("package/npm-shrinkwrap.json"))
+      throw new Error("source-managed package unexpectedly bundled a lock");
+    if (packedFiles.some((path) => path.startsWith("package/node_modules/")))
+      throw new Error(
+        "source-managed package unexpectedly bundled dependencies",
+      );
+  } else {
+    const packedLock = await readPackedJson("package/npm-shrinkwrap.json");
     if (
-      !packedFiles.includes(`package/node_modules/${dependency}/package.json`)
+      ![2, 3].includes(packedLock.lockfileVersion) ||
+      packedLock.version !== packedManifest.version ||
+      packedLock.packages?.[""].version !== packedManifest.version ||
+      JSON.stringify(packedLock.packages?.[""].dependencies) !==
+        JSON.stringify(packedManifest.dependencies) ||
+      JSON.stringify(packedLock.packages?.[""].optionalDependencies) !==
+        JSON.stringify(packedManifest.optionalDependencies)
     )
       throw new Error(
-        `Plugin runtime dependency is not bundled: ${dependency}`,
+        "package is not installable under the Claude plugin dependency policy",
       );
-  for (const { name, path } of pluginPlatformPackages(packedLock))
-    if (!packedFileSet.has(`package/${path}/package.json`))
-      throw new Error(`Plugin platform dependency is missing: ${name}`);
+    for (const dependency of Object.keys(packedManifest.dependencies))
+      if (
+        !packedFiles.includes(`package/node_modules/${dependency}/package.json`)
+      )
+        throw new Error(
+          `Plugin runtime dependency is not bundled: ${dependency}`,
+        );
+    for (const { name, path } of pluginPlatformPackages(packedLock))
+      if (!packedFileSet.has(`package/${path}/package.json`))
+        throw new Error(`Plugin platform dependency is missing: ${name}`);
+  }
   if (
     packedManifest.scripts?.postinstall !== undefined ||
     packedManifest.dependencies?.["node-pty"] !== undefined ||

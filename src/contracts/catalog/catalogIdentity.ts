@@ -4,7 +4,6 @@ import { contractsForToolFamilies } from "../toolFamilies.js";
 import { promptsForToolFamilies } from "../promptToolFamilyScope.js";
 import { PROMPT_CONTRACTS } from "../promptContracts.js";
 import type { PromptContract } from "../promptContracts.js";
-import { TOOL_CONTRACTS } from "../toolContracts.js";
 import type { ToolContract } from "../toolContractTypes.js";
 import { CLI_COMMANDS, cliCommandFor } from "../cliCommandNames.js";
 import { compareUnicodeCodePoints } from "../../domain/unicodeCodePointOrder.js";
@@ -30,6 +29,9 @@ import {
 } from "../mcpSchemaPresentation.js";
 import { sha256Hex } from "../../kernel/sha256Hex.js";
 
+/** Contracts published by this Android-only fork. */
+const PUBLIC_TOOL_CONTRACTS = contractsForToolFamilies(undefined);
+
 /**
  * Digested per-tool projection. Every contract field that changes what a
  * client receives belongs here, including `returns_target_content`: a server
@@ -52,7 +54,7 @@ export const cliCommandNames = (
   ]);
 
 /** The primary CLI command inventory of the public contract registry. */
-export const CLI_COMMAND_NAMES = cliCommandNames(TOOL_CONTRACTS);
+export const CLI_COMMAND_NAMES = cliCommandNames(PUBLIC_TOOL_CONTRACTS);
 
 const createToolCatalog = (contracts: readonly ToolContract[]) =>
   contracts.map((contract) => ({
@@ -166,7 +168,7 @@ const digestCatalogs = (
  * {@link DEFAULT_CATALOG_IDENTITY}.
  */
 export const createCatalogDigests = (
-  contracts: readonly ToolContract[] = TOOL_CONTRACTS,
+  contracts: readonly ToolContract[] = PUBLIC_TOOL_CONTRACTS,
   promptContracts: readonly PromptContract[] = PROMPT_CONTRACTS,
   compactPresentation: CompactInputSchemaPresentation = COMPACT_INPUT_SCHEMA_PRESENTATION,
   outputSchemaProfile: McpOutputSchemaProfile = resolveMcpOutputSchemaProfile(
@@ -182,7 +184,7 @@ export const createCatalogDigests = (
 
 /** Build-time identities share schema conversion across both output profiles. */
 export const createCatalogDigestProfiles = (
-  contracts: readonly ToolContract[] = TOOL_CONTRACTS,
+  contracts: readonly ToolContract[] = PUBLIC_TOOL_CONTRACTS,
   promptContracts: readonly PromptContract[] = PROMPT_CONTRACTS,
 ): CatalogDigestProfiles => {
   const catalog = createToolCatalog(sortByName(contracts));
@@ -214,7 +216,7 @@ export interface CatalogIdentityOptions {
 export const createCatalogIdentity = (options: CatalogIdentityOptions = {}) => {
   const {
     compactPresentation = COMPACT_INPUT_SCHEMA_PRESENTATION,
-    contracts = TOOL_CONTRACTS,
+    contracts = PUBLIC_TOOL_CONTRACTS,
     outputSchemaProfile = resolveMcpOutputSchemaProfile(undefined),
     promptContracts = PROMPT_CONTRACTS,
   } = options;
@@ -225,7 +227,7 @@ export const createCatalogIdentity = (options: CatalogIdentityOptions = {}) => {
   let catalogDigests: CatalogDigests | undefined =
     selectedPresentation.budgetBytes !==
       COMPACT_INPUT_SCHEMA_PRESENTATION.budgetBytes ||
-    contracts !== TOOL_CONTRACTS ||
+    contracts !== PUBLIC_TOOL_CONTRACTS ||
     promptContracts !== PROMPT_CONTRACTS
       ? undefined
       : RECORDED_CATALOG_DIGEST_PROFILES?.[outputSchemaProfile];

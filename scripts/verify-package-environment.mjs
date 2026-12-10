@@ -65,14 +65,22 @@ export async function verifyPackageEnvironment({
   ]);
   const claudeConfig = join(claudeDir, "claude_desktop_config.json");
   const codexConfig = join(homeEnvironment.CODEX_HOME, "config.toml");
-  const codexTarget = join(home, "managed-codex.toml");
   const cursorConfig = join(cursorDir, "mcp.json");
-  const cursorTarget = join(home, "managed-cursor.json");
+  const codexTarget =
+    process.platform === "win32"
+      ? codexConfig
+      : join(home, "managed-codex.toml");
+  const cursorTarget =
+    process.platform === "win32"
+      ? cursorConfig
+      : join(home, "managed-cursor.json");
   await writeFile(claudeConfig, '{"existing":true}\n');
   await writeFile(codexTarget, 'model = "gpt-5"\n');
   await writeFile(cursorTarget, '{"existing":true}\n');
-  await symlink(codexTarget, codexConfig);
-  await symlink(cursorTarget, cursorConfig);
+  if (process.platform !== "win32") {
+    await symlink(codexTarget, codexConfig);
+    await symlink(cursorTarget, cursorConfig);
+  }
   const environment = {
     ...process.env,
     ...homeEnvironment,

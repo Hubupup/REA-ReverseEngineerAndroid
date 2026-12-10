@@ -17,6 +17,11 @@ import { unknownTarget } from "#dist/domain/targetIdentity.js";
  *       arguments_: readonly string[],
  *       environment?: NodeJS.ProcessEnv,
  *     ): Promise<string>;
+ *     runWithStatus(
+ *       command: string,
+ *       arguments_: readonly string[],
+ *       environment?: NodeJS.ProcessEnv,
+ *     ): Promise<{ readonly stdout: string; readonly status: number }>;
  *   };
  *   readonly cli: string;
  *   readonly evidenceRoot: string;
@@ -31,14 +36,21 @@ export async function verifyPackageEvidence({
   referenceRoot,
   environment,
 }) {
-  const referenceImport = JSON.parse(
-    await commands.run(
-      cli,
-      ["import-reference-source", referenceRoot, "--json"],
-      environment,
-    ),
+  const referenceExecution = await commands.runWithStatus(
+    cli,
+    ["import-reference-source", referenceRoot, "--json"],
+    environment,
   );
-  if (
+  const referenceImport = JSON.parse(referenceExecution.stdout);
+  if (process.platform === "win32") {
+    if (
+      referenceExecution.status !== 1 ||
+      referenceImport.code !== "capability_unavailable" ||
+      referenceImport.category !== "unsupported_provider"
+    )
+      throw new Error("packaged reference import did not fail closed");
+  } else if (
+    referenceExecution.status !== 0 ||
     referenceImport.authority !== "historical-reference" ||
     referenceImport.root_alias !== "$REFERENCE_ROOT" ||
     referenceImport.relationships?.[0]?.resolution !== "internal" ||

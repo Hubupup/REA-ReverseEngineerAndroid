@@ -2,7 +2,6 @@ import { createHash } from "node:crypto";
 import { createServer } from "node:http";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { pathToFileURL } from "node:url";
 
 import { packageVerifierHomeEnvironment } from "./verify-package-home.mjs";
 import { withVerifierCleanup } from "./lib/verifier-cleanup.mjs";
@@ -140,21 +139,9 @@ export async function verifyPackageUpdate({
       ).stdout.trim();
       if (previous !== previousVersion)
         throw new Error(`Previous-release fixture reported ${previous}`);
-      const harness = join(workspace, "verify-update.mjs");
-      await writeFile(
-        harness,
-        `
-import { runUpdate } from ${JSON.stringify(pathToFileURL(join(packageRoot, "dist/application/Update.js")).href)};
-import { systemUpdateHost } from ${JSON.stringify(pathToFileURL(join(packageRoot, "dist/application/UpdateRuntime.js")).href)};
-const host = systemUpdateHost(${JSON.stringify(packageRoot)}, ${JSON.stringify(home)});
-const result = await runUpdate(${JSON.stringify(previousVersion)}, host, "structured");
-process.stdout.write(JSON.stringify(result));
-if (result.status === "failed") process.exitCode = 1;
-`,
-      );
       const result = JSON.parse(
         (
-          await commands.exec(process.execPath, [harness], {
+          await commands.exec(process.execPath, [entry, "update", "--json"], {
             env: runtimeEnvironment,
             cwd: workspace,
             signal: fixture.signal,

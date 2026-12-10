@@ -187,8 +187,7 @@ export const isAndroidPublicTool = (name: string): boolean => {
   return (
     family !== undefined &&
     (ANDROID_PUBLIC_FAMILY_IDS as readonly string[]).includes(family) &&
-    (ANDROID_FULL_FAMILY_IDS.has(family) ||
-      ANDROID_PUBLIC_TOOL_NAMES.has(name))
+    (ANDROID_FULL_FAMILY_IDS.has(family) || ANDROID_PUBLIC_TOOL_NAMES.has(name))
   );
 };
 

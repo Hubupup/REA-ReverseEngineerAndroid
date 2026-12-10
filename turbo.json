@@ -147,10 +147,7 @@
     },
     "test:run": {
       "cache": false,
-      "dependsOn": [
-        "artifacts:product-catalog",
-        "artifacts:skills"
-      ]
+      "dependsOn": ["artifacts:product-catalog", "artifacts:skills"]
     },
     "docs:check:built": {
       "dependsOn": ["artifacts:product-catalog", "artifacts:skills"],

@@ -1,15 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  ANDROID_PUBLIC_TOOL_NAMES,
-} from "../../src/contracts/androidToolAllowlist.js";
+import { ANDROID_PUBLIC_TOOL_NAMES } from "../../src/contracts/androidToolAllowlist.js";
 import {
   contractsForToolFamilies,
   isAndroidPublicTool,
 } from "../../src/contracts/toolFamilies.js";
-import {
-  ANDROID_PUBLIC_FAMILY_IDS,
-} from "../../src/contracts/toolFamilyIds.js";
+import { ANDROID_PUBLIC_FAMILY_IDS } from "../../src/contracts/toolFamilyIds.js";
 
 describe("Android public surface", () => {
   it("advertises only Android tools and includes the explicit allowlist", () => {

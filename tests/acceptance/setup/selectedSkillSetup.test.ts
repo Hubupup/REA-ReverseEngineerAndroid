@@ -81,7 +81,9 @@ cliTest.for(["root", "references"] as const)(
         code: "skill_install_failed",
         appliedActions: [],
       });
-      expect(result.stdout).toContain(link);
+      expect((result.json as { remediation?: string }).remediation).toContain(
+        link,
+      );
       expect(result.stdout).toContain("--skill=false");
     }
     const doctor = await run(["doctor", "--client", "claude_code", "--skill"]);
@@ -90,7 +92,13 @@ cliTest.for(["root", "references"] as const)(
       healthy: false,
       identity: { skill: { state: "unmanaged" } },
     });
-    expect(doctor.stdout).toContain(link);
+    expect(
+      (
+        doctor.json as {
+          identity?: { skill?: { remediation?: string } };
+        }
+      ).identity?.skill?.remediation,
+    ).toContain(link);
     if (kind === "root") {
       const registration = await run([
         "setup",

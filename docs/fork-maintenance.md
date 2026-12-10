@@ -53,7 +53,7 @@ APK signatures, Flutter, Frida, JEB, Ghidra, or IDA. Record unavailable
 prerequisites rather than treating a source-only review as provider
 verification.
 
-The generated MCP catalog must remain at or below 120 tools and must not
+The generated MCP catalog must remain at or below the catalog limit and must not
 reintroduce a removed family or tool name.
 
 ## Local build

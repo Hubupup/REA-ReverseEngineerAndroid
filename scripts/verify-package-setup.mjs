@@ -11,7 +11,8 @@ import {
 import { dirname, isAbsolute, join } from "node:path";
 import { parse as parseToml } from "smol-toml";
 
-import { TOOL_CONTRACTS } from "../dist/contracts/toolContracts.js";
+import { contractsForToolFamilies } from "../dist/contracts/toolFamilies.js";
+import { PRODUCT_IDENTITY } from "../dist/identity.js";
 import { pathExists } from "./lib/verify-package-core.mjs";
 import { parse as parseJsonc } from "jsonc-parser";
 import { skillReferenceIssues } from "./lib/docs-facts.mjs";
@@ -38,16 +39,29 @@ const CODEX_ORIGINAL = [
   "",
 ].join("\n");
 
-const isDirectRegistration = async (command, cli) =>
-  Array.isArray(command) &&
-  command.length === 3 &&
-  typeof command[0] === "string" &&
-  typeof command[1] === "string" &&
-  isAbsolute(command[0]) &&
-  isAbsolute(command[1]) &&
-  command[2] === "mcp" &&
-  (await realpath(command[0])) === (await realpath(process.execPath)) &&
-  (await realpath(command[1])) === (await realpath(cli));
+const isDirectRegistration = async (command, cli) => {
+  const entrypoint =
+    process.platform === "win32"
+      ? join(
+          dirname(cli),
+          "node_modules",
+          PRODUCT_IDENTITY.packageName,
+          "scripts",
+          "rea.mjs",
+        )
+      : cli;
+  return (
+    Array.isArray(command) &&
+    command.length === 3 &&
+    typeof command[0] === "string" &&
+    typeof command[1] === "string" &&
+    isAbsolute(command[0]) &&
+    isAbsolute(command[1]) &&
+    command[2] === "mcp" &&
+    (await realpath(command[0])) === (await realpath(process.execPath)) &&
+    (await realpath(command[1])) === (await realpath(entrypoint))
+  );
+};
 
 const verifyMcpAdd = async ({ commands, cli, environment, npxLog, home }) => {
   await commands.run(cli, ["mcp", "add", "--agent", "amp"], environment);
@@ -341,9 +355,12 @@ const assertCodexSymlink = async ({
 }) => {
   const codex = await readFile(codexTarget, "utf8");
   const registration = parseToml(codex).mcp_servers?.rea;
+  const symlinksPreserved =
+    process.platform === "win32" ||
+    ((await lstat(codexConfig)).isSymbolicLink() &&
+      (await lstat(cursorConfig)).isSymbolicLink());
   if (
-    !(await lstat(codexConfig)).isSymbolicLink() ||
-    !(await lstat(cursorConfig)).isSymbolicLink() ||
+    !symlinksPreserved ||
     !codex.includes("[mcp_servers.rea]") ||
     !(await isDirectRegistration(
       [registration?.command, ...(registration?.args ?? [])],
@@ -396,7 +413,7 @@ const assertAlignedDoctor = async (commands, cli, environment) => {
     alignedDoctorExecution.status !== (alignedDoctor.healthy ? 0 : 1) ||
     alignedDoctor.identity?.skill?.state !== "aligned" ||
     alignedDoctor.identity?.skill?.installed_tool_count !==
-      TOOL_CONTRACTS.length ||
+      contractsForToolFamilies(undefined).length ||
     alignedDoctor.checks?.some(({ name }) => name === "skill:identity")
   )
     throw new Error(
@@ -552,8 +569,9 @@ const verifyUninstall = async ({
       "removed" ||
     uninstall.items?.find(({ name }) => name === "codex")?.status !==
       "removed" ||
-    !(await lstat(cursorConfig)).isSymbolicLink() ||
-    !(await lstat(codexConfig)).isSymbolicLink() ||
+    (process.platform !== "win32" &&
+      (!(await lstat(cursorConfig)).isSymbolicLink() ||
+        !(await lstat(codexConfig)).isSymbolicLink())) ||
     cursorAfterUninstall.existing !== true ||
     cursorAfterUninstall.mcpServers?.rea !== undefined ||
     codexAfterUninstall !== CODEX_ORIGINAL ||
@@ -626,20 +644,22 @@ export async function verifyPackageSetup({
   const [claudeOriginal, cursorOriginal] = supportedSetupHost
     ? await Promise.all([readFile(claudeConfig), readFile(cursorConfig)])
     : [];
-  await verifyInteractiveSetup({
-    commands,
-    command: packageRunnerCli,
-    environment,
-    root,
-    unchangedPaths,
-  });
-  await verifyRedirectedStdoutSetup({
-    commands,
-    command: packageRunnerCli,
-    environment,
-    root,
-    unchangedPaths,
-  });
+  if (process.platform !== "win32") {
+    await verifyInteractiveSetup({
+      commands,
+      command: packageRunnerCli,
+      environment,
+      root,
+      unchangedPaths,
+    });
+    await verifyRedirectedStdoutSetup({
+      commands,
+      command: packageRunnerCli,
+      environment,
+      root,
+      unchangedPaths,
+    });
+  }
   await verifySetupPlan({
     commands,
     cli,
@@ -685,7 +705,8 @@ export async function verifyPackageSetup({
       cursorConfig,
       status: apply.status,
     });
-    await verifyDanglingSymlink({ commands, cli, environment, home });
+    if (process.platform !== "win32")
+      await verifyDanglingSymlink({ commands, cli, environment, home });
     await verifyUninstall({
       commands,
       cli,

@@ -74,12 +74,19 @@ const check = (value, digest, index, dexEntry) => {
   return evidence;
 };
 
-const cli = async (options, path, index, selector = input(path, index)) => {
+const cli = async (
+  options,
+  path,
+  index,
+  selector = input(path, index),
+  complete = false,
+) => {
   const result = await options.execute(
     process.execPath,
     [
       options.entrypoint,
       "trace-android-references",
+      ...(complete ? ["--detail", "complete"] : []),
       path,
       selector.class_name,
       "--method-name",
@@ -257,7 +264,10 @@ const checkSiteBudget = (value, digest) => {
 /** Optional instruction positions cannot displace the complete caller inventory. */
 const verifySiteBudget = async (options, path, control) => {
   const digest = await sha256File(path);
-  const first = checkSiteBudget(await cli(options, path, 0), digest);
+  const first = checkSiteBudget(
+    await cli(options, path, 0, undefined, true),
+    digest,
+  );
   const transport = new StdioClientTransport({
     command: process.execPath,
     args: [options.entrypoint, "mcp"],

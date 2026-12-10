@@ -3,11 +3,14 @@ const REQUIRED_HELP_COMMANDS = [
   "update",
   "inspect-artifact",
   "extract-artifact",
-  "import-reference-source",
-  "list-browser-targets",
-  "inspect-web-page",
-  "analyze-javascript-application",
   "compare",
+  "inspect-android-package",
+  "search-android-classes",
+  "decode-android-resources",
+  "identify-flutter-build",
+  "list-adb-devices",
+  "list-frida-processes",
+  "inspect-jeb-client",
 ];
 
 const REQUIRED_LLM_TOPICS = [
@@ -20,9 +23,11 @@ const REQUIRED_LLM_TOPICS = [
   "capabilities",
   "providers",
   "inspect-artifact",
-  "list-browser-targets",
-  "inspect-web-page",
-  "analyze-javascript-application",
+  "inspect-android-package",
+  "search-android-classes",
+  "decode-android-resources",
+  "identify-flutter-build",
+  "list-adb-devices",
 ];
 
 /**

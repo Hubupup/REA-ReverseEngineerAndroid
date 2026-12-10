@@ -20,6 +20,7 @@ import {
   reportUnknownMcpSubcommand,
 } from "./mcpBuiltinCommands.js";
 import { presentOmittableDefaults } from "./omittableDefaults.js";
+import { retainCliCommands } from "./commandRegistry.js";
 import type { CliInstance, CliServeOptions } from "./types.js";
 
 /** A registrar and the module it was loaded from. */
@@ -39,6 +40,8 @@ export interface CliShellOptions {
   ) => DirectAnalysis;
   readonly resultOutput?: CliResultOutput | undefined;
   readonly fridaInstrumentation?: FridaInstrumentationPort | undefined;
+  /** Commands published by this CLI; omitted leaves every registrar's commands. */
+  readonly commandNames?: ReadonlySet<string> | undefined;
 }
 
 /** Run each registrar, creating analysis once for those that declare it. */
@@ -94,6 +97,8 @@ export const createCliShell = (options: CliShellOptions): CliInstance => {
     },
     options,
   );
+  if (options.commandNames !== undefined)
+    retainCliCommands(cli, options.commandNames);
 
   presentOmittableDefaults(cli);
   const updateEnvironment = {

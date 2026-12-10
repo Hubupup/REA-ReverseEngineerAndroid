@@ -304,7 +304,7 @@ real-provider behavior.
 
 ### Catalog and context checks
 
-The default Android MCP catalog must stay at or below 120 tools. After a
+The default Android MCP catalog must stay at or below the catalog limit. After a
 contract or family change, run:
 
 ```sh

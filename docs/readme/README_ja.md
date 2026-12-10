@@ -205,9 +205,12 @@ Android APK コードは `src/android/` を通して利用者提供の headless 
 ネイティブ `.so` 分析には Ghidra または IDA を使用します。
 
 ```sh
-node scripts/rea.mjs analyze /absolute/path/libexample.so --provider-id ghidra
+node scripts/rea.mjs analyze /absolute/path/libexample.so \
+  --provider-id ghidra
+
 node scripts/rea.mjs decompile /absolute/path/libexample.so \
-  --procedure Java_com_example_Native_run --provider-id ghidra
+  --procedure Java_com_example_Native_run \
+  --provider-id ghidra
 ```
 
 `doctor --provider ghidra`、`--provider ida`、`--provider jadx` で設定を
@@ -227,7 +230,9 @@ R8/ProGuard ビルドでは絶対 `mapping_path` を渡します。
 
 ```sh
 node scripts/rea.mjs inspect-android-class /absolute/path/application.apk \
-  a.b --mapping-path /absolute/path/mapping.txt --detail summary \
+  a.b \
+  --mapping-path /absolute/path/mapping.txt \
+  --detail summary \
   --evidence_output /absolute/path/class-evidence.json
 ```
 
@@ -260,7 +265,9 @@ Frida:
 node scripts/rea.mjs list-frida-devices
 node scripts/rea.mjs list-frida-processes --device-id emulator-5554
 node scripts/rea.mjs instrument-with-frida \
-  --device-id emulator-5554 --pid 1234 --script-file /absolute/path/hook.js
+  --device-id emulator-5554 \
+  --pid 1234 \
+  --script-file /absolute/path/hook.js
 ```
 
 Frida script は対象のメモリや動作を読み取り、変更できます。session を閉じると
@@ -362,6 +369,8 @@ Ghidra または IDA です。Hopper と Kuna は登録されません。
 ## ドキュメント
 
 - [Android content audit](../maintenance/android-content-audit.json): per-path restoration and deletion decisions.
+
+- [対応エージェント](../getting-started/installation.md#supported-agents)、[MCP レジストリ](../getting-started/installation.md#mcp-registry)、[生成カタログ](../reference/mcp-contracts.md#generated-catalog)：セットアップ面と現在のツール一覧。
 
 - [Android サポート分析](../android-system-images.md)、[多言語ライブラリ](../android-cross-language-libraries.md)、[SQLite データベース](../sqlite-databases.md)、[パケットキャプチャ](../packet-captures.md)、[プロセスキャプチャ](../process-capture.md)、[クラッシュ記録](../recorded-crashes.md)：公開 MCP family を追加しないサポート文書です。
 

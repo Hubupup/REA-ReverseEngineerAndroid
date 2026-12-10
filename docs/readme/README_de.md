@@ -206,9 +206,12 @@ Dekodierung jeder APK.
 Native `.so`-Analyse verwendet Ghidra oder IDA:
 
 ```sh
-node scripts/rea.mjs analyze /absolute/path/libexample.so --provider-id ghidra
+node scripts/rea.mjs analyze /absolute/path/libexample.so \
+  --provider-id ghidra
+
 node scripts/rea.mjs decompile /absolute/path/libexample.so \
-  --procedure Java_com_example_Native_run --provider-id ghidra
+  --procedure Java_com_example_Native_run \
+  --provider-id ghidra
 ```
 
 Prüfen Sie Provider mit `doctor --provider ghidra`, `--provider ida` oder
@@ -228,7 +231,9 @@ Für R8-/ProGuard-Builds einen absoluten `mapping_path` übergeben:
 
 ```sh
 node scripts/rea.mjs inspect-android-class /absolute/path/application.apk \
-  a.b --mapping-path /absolute/path/mapping.txt --detail summary \
+  a.b \
+  --mapping-path /absolute/path/mapping.txt \
+  --detail summary \
   --evidence_output /absolute/path/class-evidence.json
 ```
 
@@ -261,7 +266,9 @@ Frida:
 node scripts/rea.mjs list-frida-devices
 node scripts/rea.mjs list-frida-processes --device-id emulator-5554
 node scripts/rea.mjs instrument-with-frida \
-  --device-id emulator-5554 --pid 1234 --script-file /absolute/path/hook.js
+  --device-id emulator-5554 \
+  --pid 1234 \
+  --script-file /absolute/path/hook.js
 ```
 
 Frida-Skripte können Speicher und Verhalten des Ziels lesen oder verändern.
@@ -364,6 +371,8 @@ unterliegt seiner eigenen Datenrichtlinie.
 ## Dokumentation
 
 - [Android content audit](../maintenance/android-content-audit.json): per-path restoration and deletion decisions.
+
+- [Unterstützte Agenten](../getting-started/installation.md#supported-agents), [MCP-Registrierung](../getting-started/installation.md#mcp-registry) und [generierter Katalog](../reference/mcp-contracts.md#generated-catalog): Einrichtungsflächen und aktuelles Werkzeugverzeichnis.
 
 - [Android-Unterstützungsanalyse](../android-system-images.md), [sprachübergreifende Bibliotheken](../android-cross-language-libraries.md), [SQLite-Datenbanken](../sqlite-databases.md), [Paketaufzeichnungen](../packet-captures.md), [Prozessaufzeichnung](../process-capture.md) und [Absturzprotokolle](../recorded-crashes.md): Support-Dokumentation ohne neue öffentliche MCP-Familie.
 

@@ -375,6 +375,8 @@ Android 原生函式庫使用 Ghidra 或 IDA。此分支不註冊 Hopper 或 Kun
 
 - [Android content audit](../maintenance/android-content-audit.json): per-path restoration and deletion decisions.
 
+- [支援的代理](../getting-started/installation.md#supported-agents)、[MCP 登錄](../getting-started/installation.md#mcp-registry) 和 [產生的目錄](../reference/mcp-contracts.md#generated-catalog)：設定入口與目前工具清單。
+
 - [Android 支援分析](../android-system-images.md)、[跨語言函式庫](../android-cross-language-libraries.md)、[SQLite 資料庫](../sqlite-databases.md)、[封包擷取](../packet-captures.md)、[處理程序擷取](../process-capture.md) 與 [崩潰記錄](../recorded-crashes.md)：這些 Android 支援內容不會新增公開 MCP family。
 
 - [安裝與設定](../installation.md)：用戶端註冊、就緒檢查、更新與解除安裝。

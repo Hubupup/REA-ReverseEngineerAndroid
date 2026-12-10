@@ -1,8 +1,18 @@
-# Android applications
+# Android application artifacts
 
-Use the connected server's advertised Android tools. A skill installation alone does not register MCP or install JADX, Java, ADB, Apktool, Ghidra, IDA, JEB, or Frida.
+Use the connected server's advertised Android tools. This Android-only fork
+publishes them by default. A skill installation alone cannot add tools to an
+older server.
 
-## Static APK
+Start with `inspect_android_package` on the caller's APK path for package
+identity, manifest declarations, coverage, and inline Evidence. Use
+`search_android_classes` to find candidates, `inspect_android_class` for one
+class's members, `inspect_android_method` for decompilation, and
+`trace_android_references` for incoming static references. Each call takes its
+own APK path and explicit selectors; do not open a native session first.
+Choose an `overload_index` from the class inventory when methods are ambiguous
+instead of guessing. `search_android_classes` defaults to 256 matches and reports
+`next_offset` when another page follows.
 
 For JNI implementations, discover `inspect_android_jni_bindings`. Select raw
 DEX class/method identities and optional descriptors, ABI or logical library
@@ -20,10 +30,12 @@ For an R8/ProGuard release build with its `mapping.txt`, pass the absolute
 `detail: "summary"` to receive normalized symbols or the selected body without
 duplicate raw class metadata. Complete Evidence stays retained under the linked
 parent ID and can be exported; CLI summary delivery requires `--evidence_output`.
-Omitted or complete detail preserves the full inline response. Keep
-selecting by observed names; the separate `mapping` block reports each symbol
-as `mapped`, `ambiguous` or `unmapped` after checking DEX types and prototypes.
-REA does not verify that the mapping belongs to the APK build.
+Omitted detail returns complete Evidence when it fits the 32 KiB agent budget and
+otherwise the retained summary; explicit `complete` always requests the full
+inline record. Keep selecting by observed names; the separate `mapping` block
+reports each symbol as `mapped`, `ambiguous` or `unmapped` after checking DEX
+types and prototypes. REA does not verify that the mapping belongs to the APK
+build.
 
 The provider requires a separately supplied headless JADX MCP JAR 0.8.0 and
 Java 17 or newer. `REA_JADX_MCP_JAR` selects the absolute JAR path; `JAVA_HOME`
@@ -33,20 +45,22 @@ headless JADX MCP JAR remain caller-supplied; REA setup does not install or
 configure them. Configuration readiness does not establish successful analysis
 of a particular APK.
 
-Use `inspect_android_jni_bindings` to link DEX `ACC_NATIVE` declarations to observed `Java_*` exports or `RegisterNatives` table candidates. Preserve library occurrence, ABI, slot, relocation, and coverage facts. A partial scan does not prove absence or uniqueness. Static binding candidates do not prove that Android loaded or registered the library.
+Linux and macOS use the POSIX owned-process boundary. Windows x64 requires the
+matching bundled native controls and uses an owned Job Object with bidirectional
+stdio. A full JDK, including `jdk.compiler`, is required on every host; Windows
+`JAVA_HOME` selects `bin\java.exe`. Consult the Android guide for actual host
+verification coverage. Calls use one worker and provider deadlines; optional
+`REA_JADX_HEAP_MIB` selects the JVM heap and `REA_JADX_OPERATION_TIMEOUT_MS`
+the per-operation deadline (integer milliseconds from 1 to 2147483647, default
+120000). To change that deadline on a running MCP server, set
+`jadx.operation_timeout_ms` through `update_analysis_settings`, then retry after
+work and cleanup settle. Newly accepted operations use the override; accepted
+work keeps its budget. Changing the launch environment requires a new process.
+The MCP client's tool timeout must also allow the selected deadline. The APK is never launched,
+and no emulator is required.
 
-Use `decode_android_resources` for resource tables, localized strings, and the decoded manifest. Use `inspect_apk_signature` for declared signing schemes, signers, certificate fingerprints, and content-digest self-consistency. This is identity and integrity evidence, not a trust verdict.
-
-## Device And Runtime
-
-Use `list_adb_devices` and `inspect_adb_device` to bind the exact serial and build. `list_adb_packages` and `pull_adb_package` inventory and acquire the base APK plus splits. `read_adb_logcat` returns a bounded log dump.
-
-Mutation tools never run implicitly: `install_adb_package`, `uninstall_adb_package`, `push_adb_file`, `start_adb_app`, `start_adb_activity`, and `stop_adb_app`.
-
-For dynamic instrumentation, select a device and process with `list_frida_processes`, start a session, load a caller-authored script, inspect `frida_session_status`, unload scripts, and close the session. Scripts can read or change memory and behavior and can access the target's capabilities.
-
-## Native Libraries
-
-Open the selected `.so` with `open_binary` and an explicit `provider_id` of `ghidra` or `ida`. Use `inspect_elf_notes` and `inspect_native_exports` for build and export identity. Use `binary_overview`, `search_procedures`, `search_strings`, `analyze_function`, `procedure_pseudo_code`, `procedure_assembly`, `xrefs`, `procedure_callers`, `procedure_callees`, and `get_call_graph` for focused analysis.
-
-Indirect calls, unresolved JNI registration, stripped symbols, unavailable provider facets, and unobserved runtime behavior remain unknown.
+Manifest entries and decompiled text are static observations, not execution or
+policy enforcement. Incoming references are recovered static relationships;
+reflection, dynamic loading, and unresolved calls remain unknown. Preserve
+artifact digests, locations, diagnostics, and incomplete coverage. For archive
+members rather than code analysis, use `open_binary` and `inspect_artifact`.

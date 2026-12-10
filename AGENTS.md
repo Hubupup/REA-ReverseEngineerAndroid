@@ -96,7 +96,7 @@ The canonical MCP inventory is
 [`src/contracts/androidToolAllowlist.ts`](src/contracts/androidToolAllowlist.ts)
 and
 [`src/contracts/toolFamilies.ts`](src/contracts/toolFamilies.ts). Keep the
-default catalog at or below 120 tools.
+default catalog at or below the catalog limit.
 
 Published families are:
 

@@ -91,7 +91,7 @@ const tasks = [
   },
   {
     name: "search_android_classes",
-    args: ["search-android-classes", path, "ApiDemos"],
+    args: ["search-android-classes", path, "ApiDemos", "--limit", "256"],
     input: { path, query: "ApiDemos" },
   },
   {

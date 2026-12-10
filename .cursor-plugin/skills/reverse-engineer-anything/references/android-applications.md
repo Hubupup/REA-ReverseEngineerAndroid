@@ -1,7 +1,7 @@
 # Android application artifacts
 
-Use the connected server's advertised Android tools. Repository main and npm
-4.1.0 include this family. A skill installation alone cannot add it to an
+Use the connected server's advertised Android tools. This Android-only fork
+publishes them by default. A skill installation alone cannot add tools to an
 older server.
 
 Start with `inspect_android_package` on the caller's APK path for package
@@ -11,7 +11,8 @@ class's members, `inspect_android_method` for decompilation, and
 `trace_android_references` for incoming static references. Each call takes its
 own APK path and explicit selectors; do not open a native session first.
 Choose an `overload_index` from the class inventory when methods are ambiguous
-instead of guessing.
+instead of guessing. `search_android_classes` defaults to 256 matches and reports
+`next_offset` when another page follows.
 
 For JNI implementations, discover `inspect_android_jni_bindings`. Select raw
 DEX class/method identities and optional descriptors, ABI or logical library
@@ -29,10 +30,12 @@ For an R8/ProGuard release build with its `mapping.txt`, pass the absolute
 `detail: "summary"` to receive normalized symbols or the selected body without
 duplicate raw class metadata. Complete Evidence stays retained under the linked
 parent ID and can be exported; CLI summary delivery requires `--evidence_output`.
-Omitted or complete detail preserves the full inline response. Keep
-selecting by observed names; the separate `mapping` block reports each symbol
-as `mapped`, `ambiguous` or `unmapped` after checking DEX types and prototypes.
-REA does not verify that the mapping belongs to the APK build.
+Omitted detail returns complete Evidence when it fits the 32 KiB agent budget and
+otherwise the retained summary; explicit `complete` always requests the full
+inline record. Keep selecting by observed names; the separate `mapping` block
+reports each symbol as `mapped`, `ambiguous` or `unmapped` after checking DEX
+types and prototypes. REA does not verify that the mapping belongs to the APK
+build.
 
 The provider requires a separately supplied headless JADX MCP JAR 0.8.0 and
 Java 17 or newer. `REA_JADX_MCP_JAR` selects the absolute JAR path; `JAVA_HOME`

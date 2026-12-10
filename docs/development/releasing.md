@@ -182,7 +182,7 @@ releases are outside this recovery path.
 3. Run the focused Android or provider lane, then the applicable local gates.
 4. Regenerate the packaged skill and catalog when their source contracts
    change.
-5. Review that the default catalog remains at or below 120 tools and that all
+5. Review that the default catalog remains at or below the catalog limit and that all
    contracts belong to a retained Android family.
 
 Automatic main proposals and manual checkpoint preparation use

@@ -70,11 +70,11 @@ export function* collectGraphqlSchemaFacts(
       extension: isTypeExtensionNode(definition),
       interfaces:
         "interfaces" in definition
-          ? (definition.interfaces ?? []).map((node: any) => node.name.value)
+          ? (definition.interfaces ?? []).map((node) => node.name.value)
           : [],
       members:
         "types" in definition
-          ? (definition.types ?? []).map((node: any) => node.name.value)
+          ? (definition.types ?? []).map((node) => node.name.value)
           : [],
       source,
     };

@@ -1,4 +1,5 @@
 import type { CliGlobalArguments } from "./cliBuiltinArguments.js";
+import { CLI_COMMAND_NAMES } from "./contracts/catalog/catalogIdentity.js";
 import { RECORDED_CLI_COMMAND_REGISTRATIONS } from "./recordedCliCommandRegistrations.js";
 import {
   CLI_COMMAND_REGISTRATIONS,
@@ -6,6 +7,8 @@ import {
 } from "./cli/cliCommandRegistrations.js";
 import type { CliResultOutput } from "./cli/cliResultOutput.js";
 import type { CliInstance } from "./cli/types.js";
+
+const PUBLIC_CLI_COMMAND_NAMES = new Set(CLI_COMMAND_NAMES);
 
 /** Global switches that change only how a command's result is written. */
 const COMMAND_OUTPUT_FLAGS: ReadonlySet<string> = new Set([
@@ -57,6 +60,7 @@ const selectCliRegistrations = (
       return undefined;
   const name = command[0];
   if (name === undefined || !Object.hasOwn(recorded, name)) return undefined;
+  if (!PUBLIC_CLI_COMMAND_NAMES.has(name)) return undefined;
   const id = recorded[name]!;
   return isRegistrationId(id) ? [id] : undefined;
 };
@@ -106,6 +110,7 @@ export const loadCliRuntime = async (
         selectedEnvironment: environment,
         savedDefaults,
         resultOutput,
+        commandNames: PUBLIC_CLI_COMMAND_NAMES,
         registrations: selected.map((registration, index) => ({
           registration,
           module: modules[index],

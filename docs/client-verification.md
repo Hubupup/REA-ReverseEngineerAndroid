@@ -54,7 +54,7 @@ Exercise the compiled server through a real stdio client:
    identity, Evidence, coverage, limitations, and unknowns.
 6. Call an invalid family and an unknown tool; both must fail closed.
 
-The catalog must remain at or below 120 advertised tools. A client-side prefix,
+The catalog must remain at or below the advertised catalog limit. A client-side prefix,
 tool search, or approval rule is not part of the canonical server contract.
 
 ## Android provider checks

@@ -1,7 +1,5 @@
 import { getManyValues, isMany, none, type Many } from "stream-chain/defs.js";
-import jsonParser, {
-  type Token,
-} from "stream-json/core/parser.js";
+import { jsonParser, type Token } from "stream-json/core/parser.js";
 import { MAX_KUBERNETES_AUDIT_LINE_BYTES } from "../artifactReaderLimits.js";
 import { isHostLimitFailure } from "../parseFailure.js";
 import { strictUtf8Decoder } from "../strictUtf8.js";
@@ -169,7 +167,7 @@ export class KubernetesAuditEventProbe {
         packNumbers: false,
         streamValues: true,
         maxDepth: KUBERNETES_AUDIT_JSON_DEPTH,
-      } as any) as AuditJsonTokenizer;
+      }) as AuditJsonTokenizer;
     }
     try {
       for (let start = 0; start < line.length; start += TOKEN_CHUNK_BYTES) {
@@ -232,7 +230,7 @@ export class KubernetesAuditEventProbe {
       packNumbers: false,
       streamValues: true,
       maxDepth: KUBERNETES_AUDIT_JSON_DEPTH,
-    } as any) as AuditJsonTokenizer;
+    }) as AuditJsonTokenizer;
     for (const slice of prior) this.#feed(slice);
     for (let index = 0; index < failed.length; index += 1) {
       try {

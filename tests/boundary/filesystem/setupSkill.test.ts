@@ -33,7 +33,7 @@ import {
   systemDoctorHost,
 } from "../../../src/application/Doctor.js";
 import { createDoctorHostFixture } from "../../../src/application/Doctor.fixture.js";
-import { TOOL_CONTRACTS } from "../../../src/contracts/toolContracts.js";
+import { contractsForToolFamilies } from "../../../src/contracts/toolFamilies.js";
 import { PRODUCT_IDENTITY } from "../../../src/identity.js";
 import { SkillFilePublication } from "../../../src/application/SkillFilePublication.js";
 import { z } from "zod";
@@ -603,7 +603,7 @@ describe("canonical skill transaction", () => {
       );
     }
     expect(installedSkill).toContain(
-      `tool_count: ${String(TOOL_CONTRACTS.length)}`,
+      `tool_count: ${String(contractsForToolFamilies(undefined).length)}`,
     );
     expect(await readFile(sibling, "utf8")).toBe("unrelated skill\n");
     expect(await skillNeedsInstall(home, [])).toBe(false);
@@ -698,7 +698,7 @@ it("doctor verifies installed instructions and references even when metadata is 
     expect((await runDoctor(undefined, host)).identity?.skill).toMatchObject({
       state: "stale",
       installed_version: PRODUCT_IDENTITY.skillVersion,
-      installed_tool_count: TOOL_CONTRACTS.length,
+      installed_tool_count: contractsForToolFamilies(undefined).length,
     });
     expect(await installSkill(home, [])).toMatchObject({
       ok: true,

@@ -1,7 +1,7 @@
 import { mkdir, unlink } from "node:fs/promises";
 import { join } from "node:path";
 
-import { TOOL_CONTRACTS } from "../dist/contracts/toolContracts.js";
+import { contractsForToolFamilies } from "../dist/contracts/toolFamilies.js";
 import { PRODUCT_IDENTITY } from "../dist/identity.js";
 import { resolveMcpStartupBudgets } from "../dist/config/mcpStartupBudgets.js";
 import * as prompts from "./verify-package-prompts.mjs";
@@ -14,10 +14,8 @@ import { verifyPackageInstall } from "./verify-package-install.mjs";
 import { verifyPackageUpdate } from "./verify-package-update.mjs";
 import { verifyPackageMcp } from "./verify-package-mcp.mjs";
 import { verifyPackagePack } from "./verify-package-pack.mjs";
-import { verifyPackagePlatform } from "./verify-package-platform.mjs";
 import { verifyPackageSetup } from "./verify-package-setup.mjs";
 import { verifyRepositorySkill } from "./verify-repository-skill.mjs";
-import { verifyManaged } from "./verify-package-managed.mjs";
 import { verifyUnknownProvider } from "./verify-package-unknown-provider.mjs";
 import { createPackageVerifierCommands } from "./lib/verify-package-commands.mjs";
 import { withVerifierCleanup } from "./lib/verifier-cleanup.mjs";
@@ -119,12 +117,19 @@ await withVerifierCleanup(async () => {
     verifyPackageUpdate({
       commands,
       prefix: environmentData.prefix,
-      packageRoot: join(
-        environmentData.prefix,
-        "lib",
-        "node_modules",
-        PRODUCT_IDENTITY.packageName,
-      ),
+      packageRoot:
+        process.platform === "win32"
+          ? join(
+              environmentData.prefix,
+              "node_modules",
+              PRODUCT_IDENTITY.packageName,
+            )
+          : join(
+              environmentData.prefix,
+              "lib",
+              "node_modules",
+              PRODUCT_IDENTITY.packageName,
+            ),
       tarball,
       workspace,
       environment: environmentData.environment,
@@ -168,23 +173,8 @@ await withVerifierCleanup(async () => {
       environment: environmentData.environment,
     }),
   );
-  await runStage("managed analysis CLI", () =>
-    verifyManaged({
-      commands,
-      cli,
-      workspace,
-      environment: environmentData.environment,
-    }),
-  );
   await runStage("unknown provider CLI", () =>
     verifyUnknownProvider({
-      commands,
-      cli,
-      environment: environmentData.environment,
-    }),
-  );
-  await runStage("platform CLI", () =>
-    verifyPackagePlatform({
       commands,
       cli,
       environment: environmentData.environment,
@@ -224,15 +214,10 @@ await withVerifierCleanup(async () => {
       root,
     }),
   );
-  const extractedDirectory = join(workspace, "extracted-plugin");
-  await mkdir(extractedDirectory);
-  await commands.exec("tar", ["-xzf", tarball, "-C", extractedDirectory]);
-  // Codex extracts npm plugins without installing dependencies. Run the real
-  // catalog/Evidence workflow from that isolated tree so npm cannot repair it.
-  await runStage("extracted plugin MCP tools and evidence", () =>
+  await runStage("installed package MCP tools and evidence", () =>
     verifyPackageMcp({
       commands,
-      cli: join(extractedDirectory, "package", "scripts", "rea.mjs"),
+      cli,
       environment: environmentData.environment,
       evidenceRoot,
       artifactArchive,
@@ -242,10 +227,6 @@ await withVerifierCleanup(async () => {
     cli: true,
     analysisCli: true,
     artifactCli: true,
-    managedCli: true,
-    managedReconstructionCli: true,
-    managedNativeVerificationCli: true,
-    managedApplicationGraphCli: true,
     evidenceCli: true,
     incurMcpCommand: PRODUCT_IDENTITY.mcpCommand,
     lifecycleScriptsRequired: false,
@@ -262,12 +243,12 @@ await withVerifierCleanup(async () => {
     skill: supportedSetupHost,
     skillReferences: supportedSetupHost,
     repositorySkill,
-    mcpTools: TOOL_CONTRACTS.length,
+    mcpTools: contractsForToolFamilies(undefined).length,
     mcpPrompts: prompts.names.length,
     promptCompletion: true,
     promptCompletionLifecycle: true,
     evidenceMcp: true,
-    extractedPluginMcp: true,
+    packagedMcp: true,
     targetFree: true,
     targetLifecycle: true,
     update,

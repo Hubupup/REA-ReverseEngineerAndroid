@@ -3,7 +3,7 @@ import {
   expandProviderOutput,
 } from "./lib/mcp-verifier-results.mjs";
 
-/** Verify packaged capabilities, providers, and non-Linux search results. */
+/** Verify packaged capabilities and provider discovery. */
 export async function verifyPackageCapabilitiesAndSearch({
   commands,
   cli,
@@ -27,32 +27,7 @@ export async function verifyPackageCapabilitiesAndSearch({
         typeof candidate?.provider?.id !== "string" ||
         candidate.selected !== false,
     ) ||
-    providers.analysis_provider_binding !== null ||
-    candidates.find(({ provider }) => provider?.id === "hopper")?.target_support
-      ?.status !== "unknown"
+    providers.analysis_provider_binding !== null
   )
     throw new Error("packaged providers CLI failed");
-  if (process.platform !== "linux") {
-    const searchResult = JSON.parse(
-      await commands.run(
-        cli,
-        [
-          "search",
-          process.execPath,
-          "fixture",
-          "--provider",
-          "hopper",
-          "--json",
-        ],
-        environment,
-      ),
-    );
-    if (
-      searchResult.operation !== "search_strings" ||
-      !Array.isArray(searchResult.normalized_result)
-    )
-      throw new Error(
-        `packaged search CLI failed: ${JSON.stringify(searchResult)}`,
-      );
-  }
 }

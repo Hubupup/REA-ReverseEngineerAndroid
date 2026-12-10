@@ -4,9 +4,16 @@ import { requireMcpOutput } from "../../lib/mcp-verifier-results.mjs";
 
 /** Compare native selection with an explicit full-inventory oracle on one live session. */
 export const verifyAndroidClassSearch = async ({ client, path, sha256 }) => {
-  const search = async (query) => {
+  const searchPage = async (query, offset) => {
     const response = await client.callTool(
-      { name: "search_android_classes", arguments: { path, query } },
+      {
+        name: "search_android_classes",
+        arguments: {
+          path,
+          query,
+          ...(offset === undefined ? {} : { offset }),
+        },
+      },
       { timeout: 150_000 },
     );
     assert.notEqual(response.structuredContent, undefined);
@@ -19,8 +26,24 @@ export const verifyAndroidClassSearch = async ({ client, path, sha256 }) => {
     assert.equal(result.query, query);
     return result;
   };
+  const search = async (query) => {
+    let page = await searchPage(query, undefined);
+    const totalClasses = page.total_classes;
+    const matches = [...page.matches];
+    let offset = page.next_offset;
+    while (offset !== null) {
+      assert.ok(offset > 0);
+      const next = await searchPage(query, offset);
+      assert.equal(next.total_classes, totalClasses);
+      assert.ok(next.next_offset === null || next.next_offset > offset);
+      matches.push(...next.matches);
+      page = next;
+      offset = next.next_offset;
+    }
+    return { totalClasses, matches };
+  };
   const full = await search("");
-  assert.equal(full.matches.length, full.total_classes);
+  assert.equal(full.matches.length, full.totalClasses);
   for (const query of [
     "ApiDemos",
     "apidemos",
@@ -32,8 +55,7 @@ export const verifyAndroidClassSearch = async ({ client, path, sha256 }) => {
     "\udc00",
   ]) {
     const selected = await search(query);
-    assert.equal(selected.coverage, "complete");
-    assert.equal(selected.total_classes, full.total_classes);
+    assert.equal(selected.totalClasses, full.totalClasses);
     assert.deepEqual(
       selected.matches,
       full.matches.filter((name) => name.includes(query)),

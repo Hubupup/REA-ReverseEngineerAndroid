@@ -8,13 +8,15 @@ import { access, mkdir, symlink, writeFile } from "node:fs/promises";
 import { delimiter, dirname, isAbsolute, join } from "node:path";
 import { Client } from "@modelcontextprotocol/client";
 import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
-import { TOOL_CONTRACTS } from "../../../dist/contracts/toolContracts.js";
+import { contractsForToolFamilies } from "../../../dist/contracts/toolFamilies.js";
 import { analysisErrorProjectionSchema } from "../../../dist/domain/analysisErrorProjectionSchema.js";
 import {
   VerifierFixture,
   withVerifierFixture,
 } from "../../lib/verifier-fixture.mjs";
 import { completeEvidenceClient } from "../../lib/complete-evidence.mjs";
+
+const ANDROID_TOOL_CONTRACTS = contractsForToolFamilies(undefined);
 
 /** Real unusable Java runtimes and selectors must lead to applicable recovery. */
 export async function verifyAndroidFailureRecovery({
@@ -328,12 +330,12 @@ const verifyAndroidReadiness = async ({
     const availability = status.tool_availability;
     assert.deepEqual(
       sortVerifierNames(availability.map(({ name }) => name)),
-      sortVerifierNames(TOOL_CONTRACTS.map(({ name }) => name)),
-      "Readiness must retain one availability record for the complete canonical catalog",
+      sortVerifierNames(ANDROID_TOOL_CONTRACTS.map(({ name }) => name)),
+      "Readiness must retain one availability record for the complete Android catalog",
     );
     assert.deepEqual(
       catalogNames,
-      sortVerifierNames(TOOL_CONTRACTS.map(({ name }) => name)),
+      sortVerifierNames(ANDROID_TOOL_CONTRACTS.map(({ name }) => name)),
       "Readiness must not truncate the SDK tool catalog",
     );
     const byName = new Map(availability.map((item) => [item.name, item]));

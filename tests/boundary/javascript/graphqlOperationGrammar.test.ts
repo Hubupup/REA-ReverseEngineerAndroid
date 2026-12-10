@@ -24,7 +24,7 @@ it.each(["text", "DocumentNode"] as const)(
       representation === "text"
         ? documents.map((text) => {
             const operation = parseGraphql(text).definitions.find(
-              (definition: any) => definition.kind === "OperationDefinition",
+              (definition) => definition.kind === "OperationDefinition",
             );
             if (operation?.name === undefined)
               throw new Error("Expected named operation");

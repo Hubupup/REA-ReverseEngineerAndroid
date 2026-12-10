@@ -409,6 +409,10 @@ or Frida.
 ## Documentation
 
 - [Android content audit](docs/maintenance/android-content-audit.json): per-path restoration and deletion decisions.
+- [Supported agents](docs/getting-started/installation.md#supported-agents),
+  [MCP registry](docs/getting-started/installation.md#mcp-registry), and
+  [generated catalog](docs/reference/mcp-contracts.md#generated-catalog):
+  setup surfaces and the current tool inventory.
 
 - [Installation and setup](docs/installation.md): client registration,
   readiness checks, updates, and uninstall.

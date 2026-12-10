@@ -208,9 +208,12 @@ cualquier APK.
 Las bibliotecas `.so` usan Ghidra o IDA:
 
 ```sh
-node scripts/rea.mjs analyze /absolute/path/libexample.so --provider-id ghidra
+node scripts/rea.mjs analyze /absolute/path/libexample.so \
+  --provider-id ghidra
+
 node scripts/rea.mjs decompile /absolute/path/libexample.so \
-  --procedure Java_com_example_Native_run --provider-id ghidra
+  --procedure Java_com_example_Native_run \
+  --provider-id ghidra
 ```
 
 Usa `doctor --provider ghidra`, `--provider ida` o `--provider jadx`.
@@ -230,7 +233,9 @@ Para R8/ProGuard, pasa un `mapping_path` absoluto:
 
 ```sh
 node scripts/rea.mjs inspect-android-class /absolute/path/application.apk \
-  a.b --mapping-path /absolute/path/mapping.txt --detail summary \
+  a.b \
+  --mapping-path /absolute/path/mapping.txt \
+  --detail summary \
   --evidence_output /absolute/path/class-evidence.json
 ```
 
@@ -263,7 +268,9 @@ Frida:
 node scripts/rea.mjs list-frida-devices
 node scripts/rea.mjs list-frida-processes --device-id emulator-5554
 node scripts/rea.mjs instrument-with-frida \
-  --device-id emulator-5554 --pid 1234 --script-file /absolute/path/hook.js
+  --device-id emulator-5554 \
+  --pid 1234 \
+  --script-file /absolute/path/hook.js
 ```
 
 Los scripts Frida pueden leer o modificar memoria y comportamiento del objetivo.
@@ -366,6 +373,8 @@ modelo aplica su propia política de datos.
 ## Documentación
 
 - [Android content audit](../maintenance/android-content-audit.json): per-path restoration and deletion decisions.
+
+- [Agentes compatibles](../getting-started/installation.md#supported-agents), [registro MCP](../getting-started/installation.md#mcp-registry) y [catálogo generado](../reference/mcp-contracts.md#generated-catalog): superficies de configuración e inventario actual de herramientas.
 
 - [Análisis de soporte de Android](../android-system-images.md), [bibliotecas multilingües](../android-cross-language-libraries.md), [bases de datos SQLite](../sqlite-databases.md), [capturas de paquetes](../packet-captures.md), [captura de procesos](../process-capture.md) y [registros de fallos](../recorded-crashes.md): documentación de soporte que no añade una familia MCP pública.
 

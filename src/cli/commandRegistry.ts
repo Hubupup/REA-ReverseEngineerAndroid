@@ -133,6 +133,21 @@ export const registerCliCommand = <
 export const cliCommands = (cli: CliInstance): readonly CliCommandEntry[] =>
   registries.get(cli)?.entries ?? [];
 
+/** Restrict a shell to the commands its public inventory publishes. */
+export const retainCliCommands = (
+  cli: CliInstance,
+  names: ReadonlySet<string>,
+): void => {
+  const registry = registries.get(cli);
+  if (registry === undefined) return;
+  const entries = registry.entries.filter(({ name }) => names.has(name));
+  if (entries.length === registry.entries.length) return;
+  registries.set(cli, {
+    entries,
+    byName: new Map(entries.map((entry) => [entry.name, entry])),
+  });
+};
+
 /** Resolve a command identity from the same records the dispatcher serves. */
 export const cliCommand = (
   cli: CliInstance,

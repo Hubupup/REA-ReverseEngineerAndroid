@@ -1,16 +1,7 @@
-import { relative, sep } from "node:path";
-import { fileURLToPath } from "node:url";
-
-import { AGENTENV_BRIDGE_SOURCES } from "../src/desktop/AgentEnvBridgeSources.ts";
 import { GHIDRA_BRIDGE_SOURCES } from "../src/ghidra/GhidraBridgeSources.ts";
 
-const packedHopperBridge = "package/bridge/hopper_bridge.py";
-const packedCutterBridge = "package/bridge/cutter/rea_bridge.py";
+const packedAndroidBridge = "package/bridge/android/ReaJadxBridge.java";
 const packedHexRaysBridge = "package/bridge/ida/hexrays_queries.py";
-const root = fileURLToPath(new URL("../", import.meta.url));
-const packedAgentEnvSources = Object.values(AGENTENV_BRIDGE_SOURCES).map(
-  (url) => `package/${relative(root, fileURLToPath(url)).split(sep).join("/")}`,
-);
 
 /** Check shipped bridge files; real-provider lanes verify runtime behavior. */
 export async function verifyPackedBridge({ tarball, packedFiles, commands }) {
@@ -22,10 +13,8 @@ export async function verifyPackedBridge({ tarball, packedFiles, commands }) {
     throw new Error("package contained generated Python bytecode");
   }
   for (const path of [
-    packedHopperBridge,
-    packedCutterBridge,
+    packedAndroidBridge,
     packedHexRaysBridge,
-    ...packedAgentEnvSources,
     ...Object.values(GHIDRA_BRIDGE_SOURCES).map(
       (name) => `package/bridge/ghidra/${name}`,
     ),
@@ -35,7 +24,7 @@ export async function verifyPackedBridge({ tarball, packedFiles, commands }) {
   // Read the packed source without extracting into the caller's leased root.
   // Only the interpreter's standard library is needed; caller-local modules
   // and site startup hooks must not replace the parser or execute here.
-  for (const path of [packedHopperBridge, packedHexRaysBridge])
+  for (const path of [packedHexRaysBridge])
     await commands.exec("python3", [
       "-I",
       "-S",

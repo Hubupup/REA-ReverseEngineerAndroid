@@ -246,10 +246,9 @@ jq -c '{source: {kind: "inline", evidence: .}, view: {kind: "summary"}}' app-evi
 rea inspect-analysis-view app-view.json
 ```
 
-These commands do not register MCP or install an analysis engine. CLI JavaScript
-JSON is complete and can be very large; redirect it rather than loading it into
-context. Use an existing JSON processor if `jq` is absent, without installing
-one just for this recipe. Inspect a module page or item using the same inline
-source and the [JavaScript recipes](javascript-applications.md). Preserve graph
-coverage, limitations and unknowns. Native CLI analysis still requires its
-selected engine, and all CLI operations retain the host's execution permissions.
+These commands do not register MCP or install an analysis engine. Complete CLI
+Evidence can be very large; redirect it rather than loading it into context. Use
+an existing JSON processor if `jq` is absent, without installing one just for
+this recipe. Preserve coverage, limitations and unknowns. Native CLI analysis
+still requires its selected engine, and all CLI operations retain the host's
+execution permissions.

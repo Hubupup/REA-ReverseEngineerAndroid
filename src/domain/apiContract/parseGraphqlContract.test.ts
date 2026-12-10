@@ -315,7 +315,7 @@ it("matches full SDK field scope while pruning variable defaults, arguments and 
   visit(
     parseNative(operations),
     visitWithTypeInfo(info, {
-      Field(node: any) {
+      Field(node) {
         expected.push([
           node.name.value,
           node.alias?.value ?? node.name.value,

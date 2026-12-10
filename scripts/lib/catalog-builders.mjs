@@ -24,7 +24,9 @@ export const toolFamilyCatalog = (sources) => {
     0,
   );
   if (familyTotal !== publicContracts.length)
-    throw new Error("Tool family inventory does not match the Android allowlist");
+    throw new Error(
+      "Tool family inventory does not match the Android allowlist",
+    );
   return { total: familyTotal, families };
 };
 
