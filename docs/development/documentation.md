@@ -68,4 +68,4 @@ Run `npm run docs:check` for documentation facts and generated consistency, and
 `npm run verify:docs:routes` to build the complete production site and check local
 links, anchors and physical edit targets.
 When a physical path moves, also run the tests that read it. Follow
-[development checks](testing.md#developer-commands) before requesting review.
+[development checks](../testing.md) before requesting review.

@@ -3,28 +3,29 @@ import { readFile, readdir, stat } from "node:fs/promises";
 import { basename, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
-// Public route baseline before categorization, including upstream signal recordings.
-// This fixture is independent of the navigation/rewrite implementation.
+// Public route baseline for the Android-only documentation surface. This
+// fixture is independent of the navigation/rewrite implementation.
 const routes = `
-adb-device-analysis android-analysis apktool-resource-analysis apple-application-analysis
-binary-diagnostics browser-observation browser-scenario-contract cli client-configuration
-client-verification electron-observation evm-bytecode firmware-analysis flutter-analysis
-frida-instrumentation ghidra-dos ghidra-mips ghidra-nativeaot ghidra-provider ghidra-psp
-ghidra-riscv go-binaries harmony-analysis http3-capture-lab ida-provider installation
-javascript-application-graph javascript-application-workflows javascript-artifact-reconstruction
-javascript-recovery javascript-runtime-observation javascript-runtime-reconciliation
-jeb-analysis managed-code-analysis mcp-contracts mcp-prompts migration-6.2
-native-investigation packet-captures pcap-analysis process-capture raw-binary reconstruction-obligation-ledgers
-reconstruction-readiness recorded-crashes releasing signal-recordings sqlite-databases
-testing tool-design wasm-artifacts web-network-captures web-runtime web-source-location
-website-module-trace website-script-export windows-ghidra-p0
-binary-hardening desktop-application-capture desktop-application-export desktop-application-state
-desktop-application-tasks desktop-build-computer desktop-build-witness ines-containers
-design/limits-and-recovery
+adb-device-analysis android-analysis android-boot-image android-cross-language-libraries
+android-dtbo android-system-images api-contracts apk-signature apktool-resource-analysis
+binary-diagnostics binary-hardening ci-analysis cli client-configuration client-verification
+devicetree elf-dependencies elf-notes flutter-analysis fork-maintenance frida-instrumentation
+ghidra-mips ghidra-provider ghidra-riscv ida-provider installation jeb-analysis kernel-modules
+maven-gradle-metadata mcp-catalog-evaluation mcp-contracts mcp-prompts native-function-matching
+native-investigation packet-captures pcap-analysis process-capture raw-binary
+reconstruction-coverage reconstruction-obligation-ledgers reconstruction-readiness
+recorded-crashes releasing roadmap signal-recordings sqlite-databases testing tool-design
+unityfs windows-ghidra-p0
+design/limits-and-recovery development/documentation
+guides/firmware/android-ota-payload guides/firmware/android-sparse-image
+guides/firmware/android-vbmeta guides/native/dwarf-units guides/native/elf-debug-link
+guides/native/elf-unwind-ranges guides/native/kernel-build-config guides/native/recorded-crashes
+reference/directory-identity reference/rea-limit-inventory reference/supported-targets
+reference/target-failures
 `
   .trim()
   .split(/\s+/u);
-assert.equal(routes.length, 66);
+assert.equal(routes.length, 64);
 assert.equal(new Set(routes).size, routes.length);
 
 const documentation = resolve(

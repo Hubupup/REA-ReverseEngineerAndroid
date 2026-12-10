@@ -37,6 +37,48 @@ tests, generated skill/catalog, and documentation together. Do not copy a
 non-Android provider implementation into the tree merely to preserve an
 internal helper.
 
+## Android-only convergence points
+
+An upstream sync overwrites source files, so the Android-only decisions that
+live inside shared modules must be re-checked after every port. These are the
+current convergence points:
+
+| Area                  | Owner                                               | Android-only decision                                                        |
+| --------------------- | --------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Deep providers        | `src/composition/binary.ts`                         | `AnalysisProviderRegistry` candidates are exactly Ghidra and IDA             |
+| Artifact operations   | `src/composition/binary.ts`                         | Only `inspect_artifact` and `extract_artifact` are served                    |
+| Installer             | `src/cli/setupCommands.ts`                          | No `--install-hopper`, `--desktop-build` or `--install-agentenv`             |
+| Update command        | `src/cli/setupCommands.ts`                          | `rea update` reports `source_managed` and never runs the npm updater         |
+| CI test inventory     | `scripts/lib/test-projects.mjs`, `vitest.config.ts` | `REA_ANDROID_CI=1` selects `ANDROID_TEST_INCLUDES` / `ANDROID_TEST_EXCLUDES` |
+| CI test report        | `scripts/ci/test-report.mjs`                        | `REA_ANDROID_CI=1` filters the expected inventory the same way               |
+| Documentation surface | `docs/maintenance/android-content-audit.json`       | Every `docs/` and `website/` path carries a recorded decision                |
+| Documentation routes  | `scripts/verify-documentation-routes.mjs`           | The route baseline lists exactly the published Android pages                 |
+
+`tests/composition/androidProviderCandidates.test.ts` fails when a later sync
+widens the deep-provider candidates, so the most consequential regression is
+caught by a source test rather than by review alone.
+
+## Retained upstream compatibility paths
+
+Non-Android source directories, verification entry points, and workflows stay in
+the tree to keep upstream ports small and reviewable. They are not part of the
+public surface and the Android CI lanes do not run them:
+
+- `src/` directories for removed providers and formats;
+- `npm run verify:*` entry points such as `verify:browser`, `verify:apple-dispatch`,
+  `verify:hopper`, `verify:kuna`, `verify:evm:interface` and `verify:harmony`;
+- `.github/workflows/real-*.yml` lanes for those same providers.
+
+Keeping a path is not a capability claim. Registering or advertising one
+requires the scope decision, contracts, tests, package inventory, and
+documentation described above.
+
+## Lockfile
+
+`npm-shrinkwrap.json` is not shipped. This fork is distributed from a source
+checkout and `npm ci` resolves `package-lock.json`, so a published lock would
+describe a package this fork does not build.
+
 ## Required checks
 
 At minimum, run the checks affected by the change and:
@@ -46,6 +88,7 @@ npm run docs:check
 npm run check:fast
 npm run verify:module-boundaries
 npm run verify:test-discovery
+node scripts/check-android-content-audit.mjs
 ```
 
 Run the matching real-provider lane when a change affects JADX, ADB, Apktool,

@@ -1,12 +1,24 @@
 import { execFileSync } from "node:child_process";
 import { appendFile, mkdir, readFile, rm, writeFile } from "node:fs/promises";
-import { isAbsolute, join, relative, resolve, sep } from "node:path";
+import {
+  isAbsolute,
+  join,
+  matchesGlob,
+  relative,
+  resolve,
+  sep,
+} from "node:path";
 
 import { z } from "zod";
 
 import { isDarwinGatedTestSource } from "./darwin-gated-tests.mjs";
 import { compareSelectionShadow } from "./selection-shadow.mjs";
 import { parseTestSelection } from "./test-selection.mjs";
+import {
+  ANDROID_TEST_EXCLUDES,
+  ANDROID_TEST_INCLUDES,
+  projectForTest,
+} from "../lib/test-projects.mjs";
 
 const root = process.cwd();
 const historyDirectory = join(root, ".cache/ci-test-history");
@@ -78,13 +90,15 @@ const selected = selection?.mode === "selected";
 const expected = !verifyInventory
   ? []
   : selected
-    ? selection.files
-    : execFileSync("git", ["ls-files", "-z", "--", "src", "tests"], {
-        encoding: "utf8",
-        maxBuffer: 8 * 1024 * 1024,
-      })
-        .split("\0")
-        .filter((path) => path.endsWith(".test.ts"));
+    ? androidInventory(selection.files)
+    : androidInventory(
+        execFileSync("git", ["ls-files", "-z", "--", "src", "tests"], {
+          encoding: "utf8",
+          maxBuffer: 8 * 1024 * 1024,
+        })
+          .split("\0")
+          .filter((path) => path.endsWith(".test.ts")),
+      );
 let macosOnlySelection = false;
 if (passed && verifyInventory) {
   const actual = files.map(({ name }) => name);
@@ -237,4 +251,21 @@ if (publishesHistory) {
       files: files.map(({ name, durationMs }) => ({ name, durationMs })),
     }),
   );
+}
+/**
+ * Android-only CI runs the Android inventory, so the expected set must not
+ * demand the upstream files those lanes intentionally skip.
+ */
+function androidInventory(paths) {
+  if (process.env.REA_ANDROID_CI !== "1") return paths;
+  return paths.filter((path) => {
+    const project = projectForTest(path);
+    const included = (ANDROID_TEST_INCLUDES[project.name] ?? []).some(
+      (pattern) => matchesGlob(path, pattern),
+    );
+    const excluded = (ANDROID_TEST_EXCLUDES[project.name] ?? []).some(
+      (pattern) => matchesGlob(path, pattern),
+    );
+    return included && !excluded;
+  });
 }

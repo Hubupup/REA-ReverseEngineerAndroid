@@ -5,6 +5,8 @@ import { join } from "node:path";
 import { defineConfig } from "vitest/config";
 import { parseCLI } from "vitest/node";
 import {
+  ANDROID_TEST_EXCLUDES,
+  ANDROID_TEST_INCLUDES,
   BUILT_TEST_PROJECTS,
   SOURCE_TEST_PROJECTS,
 } from "./scripts/lib/test-projects.mjs";
@@ -39,6 +41,9 @@ const { options: testOptions } = parseCLI(
 );
 const COVERAGE_ENABLED = testOptions.coverage?.enabled === true;
 const COVERAGE_SHARD = testOptions.shard !== undefined;
+// Android-only CI narrows each shared runner to the Android inventory instead
+// of running the complete upstream suite.
+const ANDROID_ONLY = process.env.REA_ANDROID_CI === "1";
 // Bound concurrency by the runner rather than command locks. A hosted CI job
 // owns its whole four-core runner, so it may use every core; other hosts stay
 // at two workers because developers and agents share them with other checks.
@@ -158,12 +163,24 @@ const projects = TEST_PROJECTS.map((project) => {
     PROJECT_POLICIES[project.name as keyof typeof PROJECT_POLICIES];
   if (!policy)
     throw new Error(`Missing test runner policy for ${project.name}`);
+  const androidInclude =
+    ANDROID_TEST_INCLUDES[project.name as keyof typeof ANDROID_TEST_INCLUDES] ??
+    [];
+  const include = ANDROID_ONLY ? androidInclude : project.include;
+  const exclude = [
+    ...(project.exclude ?? []),
+    ...(ANDROID_ONLY
+      ? (ANDROID_TEST_EXCLUDES[
+          project.name as keyof typeof ANDROID_TEST_EXCLUDES
+        ] ?? [])
+      : []),
+  ];
   return {
     extends: true as const,
     test: {
       name: project.name,
-      include: [...project.include],
-      ...(project.exclude ? { exclude: [...project.exclude] } : {}),
+      include: [...include],
+      ...(exclude.length > 0 ? { exclude } : {}),
       isolate: project.isolate !== false,
       testTimeout: TEST_DEADLINE_MS[project.group],
       hookTimeout: TEST_DEADLINE_MS[project.group],

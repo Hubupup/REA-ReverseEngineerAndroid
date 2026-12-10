@@ -1,7 +1,7 @@
 $ rea update --help
 exit: 0
 --- stdout
-rea update — Update this REA installation and verify the installed release
+rea update — Explain how this Android-only source build is refreshed
 
 Usage: rea update
 

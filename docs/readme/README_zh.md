@@ -374,7 +374,7 @@ Android 原生库使用 Ghidra 或 IDA。此分支不注册 Hopper 或 Kuna。
 
 - [Android content audit](../maintenance/android-content-audit.json): per-path restoration and deletion decisions.
 
-- [支持的智能体](../getting-started/installation.md#supported-agents)、[MCP 注册表](../getting-started/installation.md#mcp-registry) 和 [生成目录](../reference/mcp-contracts.md#generated-catalog)：设置入口和当前工具清单。
+- [支持的智能体](../installation.md#supported-agents)、[MCP 注册表](../installation.md#mcp-registry) 和 [生成目录](../mcp-contracts.md#generated-catalog)：设置入口和当前工具清单。
 
 - [Android 支持分析](../android-system-images.md)、[跨语言库](../android-cross-language-libraries.md)、[SQLite 数据库](../sqlite-databases.md)、[数据包捕获](../packet-captures.md)、[进程捕获](../process-capture.md) 和 [崩溃记录](../recorded-crashes.md)：这些 Android 支撑内容不会新增公开 MCP family。
 

@@ -308,8 +308,8 @@ The default Android MCP catalog must stay at or below the catalog limit. After a
 contract or family change, run:
 
 ```sh
-node scripts/generate-mcp-tool-catalog.mjs
-node scripts/generate-mcp-tool-catalog.mjs --check
+npm run compile
+npm run verify:advertised-schemas
 node scripts/generate-product-catalog.mjs
 node scripts/generate-product-catalog.mjs --check
 ```

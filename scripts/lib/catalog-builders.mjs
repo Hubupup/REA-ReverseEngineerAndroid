@@ -30,6 +30,31 @@ export const toolFamilyCatalog = (sources) => {
   return { total: familyTotal, families };
 };
 
+/**
+ * Providers the Android-only fork actually composes. `capabilityDeclarations`
+ * also describes upstream providers that stay in the tree for port
+ * compatibility; their operations can share a name with an Android tool, so
+ * an operation-name intersection alone would advertise an engine this fork
+ * never selects.
+ */
+const ANDROID_PROVIDER_IDS = new Set([
+  "adb",
+  "apk-signature",
+  "apktool",
+  "byte-entropy",
+  "flutter",
+  "frida",
+  "ghidra",
+  "ida",
+  "jadx",
+  "jeb",
+  "rea-analysis-view",
+  "rea-android-application",
+  "rea-artifact-graph",
+  "rea-elf-notes",
+  "rea-native-exports",
+]);
+
 /** Derive provider capabilities from the same static declarations used by composition. */
 export const providerCatalog = (sources) => {
   const contractNames = new Set(
@@ -42,6 +67,7 @@ export const providerCatalog = (sources) => {
     sources.capabilityDeclarations.CAPABILITY_DECLARATIONS,
   )) {
     for (const { identity, operations } of declaration.providers) {
+      if (!ANDROID_PROVIDER_IDS.has(identity.id)) continue;
       let provider = providers.get(identity.id);
       if (provider === undefined) {
         provider = { ...identity, capabilities: new Set() };

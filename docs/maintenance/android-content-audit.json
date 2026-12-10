@@ -2,7 +2,7 @@
   "upstream": {
     "repository": "https://github.com/morluto/rea",
     "snapshot": "7.0.0",
-    "note": "Generated from the Android-only worktree before restoration; classifications are retained decisions, not runtime capability claims."
+    "note": "Classifications record Android-only scope decisions for the REA 7.0.0 sync. They are retained decisions, not runtime capability claims; the public surface is owned by src/contracts/androidToolAllowlist.ts."
   },
   "classifications": [
     "current",
@@ -14,16 +14,10 @@
   ],
   "entries": [
     {
-      "path": "docs/android-system-images.md",
+      "path": "docs/adb-device-analysis.md",
       "classification": "current",
       "action": "added",
-      "rationale": "Android system-image, partition, AVB, devicetree, and boot-chain support analysis added to the Android-only documentation surface."
-    },
-    {
-      "path": "docs/android-cross-language-libraries.md",
-      "classification": "current",
-      "action": "added",
-      "rationale": "Android cross-language library and resource guidance added without creating a public MCP family."
+      "rationale": "Android-only documentation for a published family, provider, or Android support-analysis area in this fork."
     },
     {
       "path": "docs/agent-environments-quickstart.md",
@@ -38,6 +32,54 @@
       "rationale": "The page targets a non-Android platform or a provider surface that remains disabled in the public catalog."
     },
     {
+      "path": "docs/android-analysis.md",
+      "classification": "current",
+      "action": "added",
+      "rationale": "Android-only documentation for a published family, provider, or Android support-analysis area in this fork."
+    },
+    {
+      "path": "docs/android-boot-image.md",
+      "classification": "current",
+      "action": "added",
+      "rationale": "Android-only documentation for a published family, provider, or Android support-analysis area in this fork."
+    },
+    {
+      "path": "docs/android-cross-language-libraries.md",
+      "classification": "current",
+      "action": "added",
+      "rationale": "Android cross-language library and resource guidance added without creating a public MCP family."
+    },
+    {
+      "path": "docs/android-dtbo.md",
+      "classification": "current",
+      "action": "added",
+      "rationale": "Android-only documentation for a published family, provider, or Android support-analysis area in this fork."
+    },
+    {
+      "path": "docs/android-system-images.md",
+      "classification": "current",
+      "action": "added",
+      "rationale": "Android system-image, partition, AVB, devicetree, and boot-chain support analysis added to the Android-only documentation surface."
+    },
+    {
+      "path": "docs/api-contracts.md",
+      "classification": "support",
+      "action": "restored",
+      "rationale": "Shared Android-fork documentation (contracts, development, reference, or generic binary diagnostics) retained as Android support analysis without adding a public family."
+    },
+    {
+      "path": "docs/apk-signature.md",
+      "classification": "current",
+      "action": "added",
+      "rationale": "Android-only documentation for a published family, provider, or Android support-analysis area in this fork."
+    },
+    {
+      "path": "docs/apktool-resource-analysis.md",
+      "classification": "current",
+      "action": "added",
+      "rationale": "Android-only documentation for a published family, provider, or Android support-analysis area in this fork."
+    },
+    {
       "path": "docs/apple-application-analysis.md",
       "classification": "non-android",
       "action": "removed",
@@ -48,6 +90,18 @@
       "classification": "non-android",
       "action": "removed",
       "rationale": "The page targets a non-Android platform or a provider surface that remains disabled in the public catalog."
+    },
+    {
+      "path": "docs/binary-diagnostics.md",
+      "classification": "support",
+      "action": "restored",
+      "rationale": "Shared Android-fork documentation (contracts, development, reference, or generic binary diagnostics) retained as Android support analysis without adding a public family."
+    },
+    {
+      "path": "docs/binary-hardening.md",
+      "classification": "support",
+      "action": "restored",
+      "rationale": "Shared Android-fork documentation (contracts, development, reference, or generic binary diagnostics) retained as Android support analysis without adding a public family."
     },
     {
       "path": "docs/browser-observation.md",
@@ -62,10 +116,46 @@
       "rationale": "The page targets a non-Android platform or a provider surface that remains disabled in the public catalog."
     },
     {
+      "path": "docs/ci-analysis.md",
+      "classification": "support",
+      "action": "restored",
+      "rationale": "Shared Android-fork documentation (contracts, development, reference, or generic binary diagnostics) retained as Android support analysis without adding a public family."
+    },
+    {
+      "path": "docs/cli.md",
+      "classification": "support",
+      "action": "restored",
+      "rationale": "Shared Android-fork documentation (contracts, development, reference, or generic binary diagnostics) retained as Android support analysis without adding a public family."
+    },
+    {
+      "path": "docs/client-configuration.md",
+      "classification": "support",
+      "action": "restored",
+      "rationale": "Shared Android-fork documentation (contracts, development, reference, or generic binary diagnostics) retained as Android support analysis without adding a public family."
+    },
+    {
+      "path": "docs/client-verification.md",
+      "classification": "support",
+      "action": "restored",
+      "rationale": "Shared Android-fork documentation (contracts, development, reference, or generic binary diagnostics) retained as Android support analysis without adding a public family."
+    },
+    {
+      "path": "docs/design/limits-and-recovery.md",
+      "classification": "support",
+      "action": "restored",
+      "rationale": "Shared Android-fork documentation (contracts, development, reference, or generic binary diagnostics) retained as Android support analysis without adding a public family."
+    },
+    {
       "path": "docs/desktop-applications.md",
       "classification": "non-android",
       "action": "removed",
       "rationale": "The page targets a non-Android platform or a provider surface that remains disabled in the public catalog."
+    },
+    {
+      "path": "docs/development/documentation.md",
+      "classification": "support",
+      "action": "restored",
+      "rationale": "Shared Android-fork documentation (contracts, development, reference, or generic binary diagnostics) retained as Android support analysis without adding a public family."
     },
     {
       "path": "docs/devicetree.md",
@@ -90,6 +180,18 @@
       "classification": "non-android",
       "action": "removed",
       "rationale": "The page targets a non-Android platform or a provider surface that remains disabled in the public catalog."
+    },
+    {
+      "path": "docs/elf-dependencies.md",
+      "classification": "support",
+      "action": "restored",
+      "rationale": "Shared Android-fork documentation (contracts, development, reference, or generic binary diagnostics) retained as Android support analysis without adding a public family."
+    },
+    {
+      "path": "docs/elf-notes.md",
+      "classification": "support",
+      "action": "restored",
+      "rationale": "Shared Android-fork documentation (contracts, development, reference, or generic binary diagnostics) retained as Android support analysis without adding a public family."
     },
     {
       "path": "docs/erlang-beam.md",
@@ -122,6 +224,24 @@
       "rationale": "The page targets a non-Android platform or a provider surface that remains disabled in the public catalog."
     },
     {
+      "path": "docs/flutter-analysis.md",
+      "classification": "current",
+      "action": "added",
+      "rationale": "Android-only documentation for a published family, provider, or Android support-analysis area in this fork."
+    },
+    {
+      "path": "docs/fork-maintenance.md",
+      "classification": "support",
+      "action": "restored",
+      "rationale": "Shared Android-fork documentation (contracts, development, reference, or generic binary diagnostics) retained as Android support analysis without adding a public family."
+    },
+    {
+      "path": "docs/frida-instrumentation.md",
+      "classification": "current",
+      "action": "added",
+      "rationale": "Android-only documentation for a published family, provider, or Android support-analysis area in this fork."
+    },
+    {
       "path": "docs/ghidra-dol.md",
       "classification": "non-android",
       "action": "removed",
@@ -152,6 +272,12 @@
       "rationale": "The page targets a non-Android platform or a provider surface that remains disabled in the public catalog."
     },
     {
+      "path": "docs/ghidra-provider.md",
+      "classification": "current",
+      "action": "added",
+      "rationale": "Android-only documentation for a published family, provider, or Android support-analysis area in this fork."
+    },
+    {
       "path": "docs/ghidra-psp.md",
       "classification": "non-android",
       "action": "removed",
@@ -167,19 +293,69 @@
       "path": "docs/go-binaries.md",
       "classification": "support",
       "action": "merged",
-      "rationale": "Android-relevant cross-language or helper context is represented in android-cross-language-libraries.md or the native guide."
+      "rationale": "Android-relevant cross-language or helper context is represented in android-cross-language-libraries.md or the native guide.",
+      "merged_into": "docs/android-cross-language-libraries.md"
     },
     {
       "path": "docs/godot-pck.md",
       "classification": "support",
       "action": "merged",
-      "rationale": "Android-relevant cross-language or helper context is represented in android-cross-language-libraries.md or the native guide."
+      "rationale": "Android-relevant cross-language or helper context is represented in android-cross-language-libraries.md or the native guide.",
+      "merged_into": "docs/android-cross-language-libraries.md"
     },
     {
       "path": "docs/gpu-code-objects.md",
       "classification": "non-android",
       "action": "removed",
       "rationale": "The page targets a non-Android platform or a provider surface that remains disabled in the public catalog."
+    },
+    {
+      "path": "docs/guides/firmware/android-ota-payload.md",
+      "classification": "current",
+      "action": "added",
+      "rationale": "Android-only documentation for a published family, provider, or Android support-analysis area in this fork."
+    },
+    {
+      "path": "docs/guides/firmware/android-sparse-image.md",
+      "classification": "current",
+      "action": "added",
+      "rationale": "Android-only documentation for a published family, provider, or Android support-analysis area in this fork."
+    },
+    {
+      "path": "docs/guides/firmware/android-vbmeta.md",
+      "classification": "current",
+      "action": "added",
+      "rationale": "Android-only documentation for a published family, provider, or Android support-analysis area in this fork."
+    },
+    {
+      "path": "docs/guides/native/dwarf-units.md",
+      "classification": "support",
+      "action": "restored",
+      "rationale": "Shared Android-fork documentation (contracts, development, reference, or generic binary diagnostics) retained as Android support analysis without adding a public family."
+    },
+    {
+      "path": "docs/guides/native/elf-debug-link.md",
+      "classification": "support",
+      "action": "restored",
+      "rationale": "Shared Android-fork documentation (contracts, development, reference, or generic binary diagnostics) retained as Android support analysis without adding a public family."
+    },
+    {
+      "path": "docs/guides/native/elf-unwind-ranges.md",
+      "classification": "support",
+      "action": "restored",
+      "rationale": "Shared Android-fork documentation (contracts, development, reference, or generic binary diagnostics) retained as Android support analysis without adding a public family."
+    },
+    {
+      "path": "docs/guides/native/kernel-build-config.md",
+      "classification": "support",
+      "action": "restored",
+      "rationale": "Shared Android-fork documentation (contracts, development, reference, or generic binary diagnostics) retained as Android support analysis without adding a public family."
+    },
+    {
+      "path": "docs/guides/native/recorded-crashes.md",
+      "classification": "support",
+      "action": "restored",
+      "rationale": "Shared Android-fork documentation (contracts, development, reference, or generic binary diagnostics) retained as Android support analysis without adding a public family."
     },
     {
       "path": "docs/harmony-analysis.md",
@@ -200,52 +376,83 @@
       "rationale": "The page targets a non-Android platform or a provider surface that remains disabled in the public catalog."
     },
     {
+      "path": "docs/ida-provider.md",
+      "classification": "current",
+      "action": "added",
+      "rationale": "Android-only documentation for a published family, provider, or Android support-analysis area in this fork."
+    },
+    {
       "path": "docs/il2cpp-metadata.md",
       "classification": "non-android",
       "action": "removed",
       "rationale": "The page targets a non-Android platform or a provider surface that remains disabled in the public catalog."
     },
     {
+      "path": "docs/index.md",
+      "classification": "support",
+      "action": "restored",
+      "rationale": "Shared Android-fork documentation (contracts, development, reference, or generic binary diagnostics) retained as Android support analysis without adding a public family."
+    },
+    {
+      "path": "docs/installation.md",
+      "classification": "support",
+      "action": "restored",
+      "rationale": "Shared Android-fork documentation (contracts, development, reference, or generic binary diagnostics) retained as Android support analysis without adding a public family."
+    },
+    {
       "path": "docs/javascript-application-graph.md",
       "classification": "support",
       "action": "merged",
-      "rationale": "Android-relevant cross-language or helper context is represented in android-cross-language-libraries.md or the native guide."
+      "rationale": "Android-relevant cross-language or helper context is represented in android-cross-language-libraries.md or the native guide.",
+      "merged_into": "docs/android-cross-language-libraries.md"
     },
     {
       "path": "docs/javascript-application-workflows.md",
       "classification": "support",
       "action": "merged",
-      "rationale": "Android-relevant cross-language or helper context is represented in android-cross-language-libraries.md or the native guide."
+      "rationale": "Android-relevant cross-language or helper context is represented in android-cross-language-libraries.md or the native guide.",
+      "merged_into": "docs/android-cross-language-libraries.md"
     },
     {
       "path": "docs/javascript-artifact-reconstruction.md",
       "classification": "support",
       "action": "merged",
-      "rationale": "Android-relevant cross-language or helper context is represented in android-cross-language-libraries.md or the native guide."
+      "rationale": "Android-relevant cross-language or helper context is represented in android-cross-language-libraries.md or the native guide.",
+      "merged_into": "docs/android-cross-language-libraries.md"
     },
     {
       "path": "docs/javascript-recovery.md",
       "classification": "support",
       "action": "merged",
-      "rationale": "Android-relevant cross-language or helper context is represented in android-cross-language-libraries.md or the native guide."
+      "rationale": "Android-relevant cross-language or helper context is represented in android-cross-language-libraries.md or the native guide.",
+      "merged_into": "docs/android-cross-language-libraries.md"
     },
     {
       "path": "docs/javascript-route-inventory.md",
       "classification": "support",
       "action": "merged",
-      "rationale": "Android-relevant cross-language or helper context is represented in android-cross-language-libraries.md or the native guide."
+      "rationale": "Android-relevant cross-language or helper context is represented in android-cross-language-libraries.md or the native guide.",
+      "merged_into": "docs/android-cross-language-libraries.md"
     },
     {
       "path": "docs/javascript-runtime-observation.md",
       "classification": "support",
       "action": "merged",
-      "rationale": "Android-relevant cross-language or helper context is represented in android-cross-language-libraries.md or the native guide."
+      "rationale": "Android-relevant cross-language or helper context is represented in android-cross-language-libraries.md or the native guide.",
+      "merged_into": "docs/android-cross-language-libraries.md"
     },
     {
       "path": "docs/javascript-runtime-reconciliation.md",
       "classification": "support",
       "action": "merged",
-      "rationale": "Android-relevant cross-language or helper context is represented in android-cross-language-libraries.md or the native guide."
+      "rationale": "Android-relevant cross-language or helper context is represented in android-cross-language-libraries.md or the native guide.",
+      "merged_into": "docs/android-cross-language-libraries.md"
+    },
+    {
+      "path": "docs/jeb-analysis.md",
+      "classification": "current",
+      "action": "added",
+      "rationale": "Android-only documentation for a published family, provider, or Android support-analysis area in this fork."
     },
     {
       "path": "docs/kernel-modules.md",
@@ -266,6 +473,30 @@
       "rationale": "The page targets a non-Android platform or a provider surface that remains disabled in the public catalog."
     },
     {
+      "path": "docs/maven-gradle-metadata.md",
+      "classification": "support",
+      "action": "restored",
+      "rationale": "Shared Android-fork documentation (contracts, development, reference, or generic binary diagnostics) retained as Android support analysis without adding a public family."
+    },
+    {
+      "path": "docs/mcp-catalog-evaluation.md",
+      "classification": "support",
+      "action": "restored",
+      "rationale": "Shared Android-fork documentation (contracts, development, reference, or generic binary diagnostics) retained as Android support analysis without adding a public family."
+    },
+    {
+      "path": "docs/mcp-contracts.md",
+      "classification": "support",
+      "action": "restored",
+      "rationale": "Shared Android-fork documentation (contracts, development, reference, or generic binary diagnostics) retained as Android support analysis without adding a public family."
+    },
+    {
+      "path": "docs/mcp-prompts.md",
+      "classification": "support",
+      "action": "restored",
+      "rationale": "Shared Android-fork documentation (contracts, development, reference, or generic binary diagnostics) retained as Android support analysis without adding a public family."
+    },
+    {
       "path": "docs/migration-6.2.md",
       "classification": "non-android",
       "action": "removed",
@@ -276,6 +507,18 @@
       "classification": "non-android",
       "action": "removed",
       "rationale": "The page targets a non-Android platform or a provider surface that remains disabled in the public catalog."
+    },
+    {
+      "path": "docs/native-function-matching.md",
+      "classification": "support",
+      "action": "restored",
+      "rationale": "Shared Android-fork documentation (contracts, development, reference, or generic binary diagnostics) retained as Android support analysis without adding a public family."
+    },
+    {
+      "path": "docs/native-investigation.md",
+      "classification": "support",
+      "action": "restored",
+      "rationale": "Shared Android-fork documentation (contracts, development, reference, or generic binary diagnostics) retained as Android support analysis without adding a public family."
     },
     {
       "path": "docs/node-sea.md",
@@ -323,13 +566,15 @@
       "path": "docs/python-packaged-applications.md",
       "classification": "support",
       "action": "merged",
-      "rationale": "Android-relevant cross-language or helper context is represented in android-cross-language-libraries.md or the native guide."
+      "rationale": "Android-relevant cross-language or helper context is represented in android-cross-language-libraries.md or the native guide.",
+      "merged_into": "docs/android-cross-language-libraries.md"
     },
     {
       "path": "docs/python-pyc.md",
       "classification": "support",
       "action": "merged",
-      "rationale": "Android-relevant cross-language or helper context is represented in android-cross-language-libraries.md or the native guide."
+      "rationale": "Android-relevant cross-language or helper context is represented in android-cross-language-libraries.md or the native guide.",
+      "merged_into": "docs/android-cross-language-libraries.md"
     },
     {
       "path": "docs/raw-binary.md",
@@ -338,10 +583,22 @@
       "rationale": "Restored as Android support analysis; it does not add a public MCP family."
     },
     {
+      "path": "docs/README.md",
+      "classification": "support",
+      "action": "restored",
+      "rationale": "Shared Android-fork documentation (contracts, development, reference, or generic binary diagnostics) retained as Android support analysis without adding a public family."
+    },
+    {
       "path": "docs/readme/README_ar.md",
       "classification": "unsupported-locale",
       "action": "removed",
       "rationale": "This language is not one of the maintained README editions."
+    },
+    {
+      "path": "docs/readme/README_de.md",
+      "classification": "current",
+      "action": "added",
+      "rationale": "Maintained README translation synchronized with the English Android-only source."
     },
     {
       "path": "docs/readme/README_el.md",
@@ -350,10 +607,22 @@
       "rationale": "This language is not one of the maintained README editions."
     },
     {
+      "path": "docs/readme/README_es.md",
+      "classification": "current",
+      "action": "added",
+      "rationale": "Maintained README translation synchronized with the English Android-only source."
+    },
+    {
       "path": "docs/readme/README_fa.md",
       "classification": "unsupported-locale",
       "action": "removed",
       "rationale": "This language is not one of the maintained README editions."
+    },
+    {
+      "path": "docs/readme/README_fr.md",
+      "classification": "current",
+      "action": "added",
+      "rationale": "Maintained README translation synchronized with the English Android-only source."
     },
     {
       "path": "docs/readme/README_id.md",
@@ -368,6 +637,18 @@
       "rationale": "This language is not one of the maintained README editions."
     },
     {
+      "path": "docs/readme/README_ja.md",
+      "classification": "current",
+      "action": "added",
+      "rationale": "Maintained README translation synchronized with the English Android-only source."
+    },
+    {
+      "path": "docs/readme/README_ko.md",
+      "classification": "current",
+      "action": "added",
+      "rationale": "Maintained README translation synchronized with the English Android-only source."
+    },
+    {
       "path": "docs/readme/README_ml.md",
       "classification": "unsupported-locale",
       "action": "removed",
@@ -378,6 +659,12 @@
       "classification": "unsupported-locale",
       "action": "removed",
       "rationale": "This language is not one of the maintained README editions."
+    },
+    {
+      "path": "docs/readme/README_pt-BR.md",
+      "classification": "current",
+      "action": "added",
+      "rationale": "Maintained README translation synchronized with the English Android-only source."
     },
     {
       "path": "docs/readme/README_ro.md",
@@ -422,10 +709,76 @@
       "rationale": "This language is not one of the maintained README editions."
     },
     {
+      "path": "docs/readme/README_zh-TW.md",
+      "classification": "current",
+      "action": "added",
+      "rationale": "Maintained README translation synchronized with the English Android-only source."
+    },
+    {
+      "path": "docs/readme/README_zh.md",
+      "classification": "current",
+      "action": "added",
+      "rationale": "Maintained README translation synchronized with the English Android-only source."
+    },
+    {
+      "path": "docs/reconstruction-coverage.md",
+      "classification": "support",
+      "action": "restored",
+      "rationale": "Shared Android-fork documentation (contracts, development, reference, or generic binary diagnostics) retained as Android support analysis without adding a public family."
+    },
+    {
+      "path": "docs/reconstruction-obligation-ledgers.md",
+      "classification": "support",
+      "action": "restored",
+      "rationale": "Shared Android-fork documentation (contracts, development, reference, or generic binary diagnostics) retained as Android support analysis without adding a public family."
+    },
+    {
+      "path": "docs/reconstruction-readiness.md",
+      "classification": "support",
+      "action": "restored",
+      "rationale": "Shared Android-fork documentation (contracts, development, reference, or generic binary diagnostics) retained as Android support analysis without adding a public family."
+    },
+    {
       "path": "docs/recorded-crashes.md",
       "classification": "support",
       "action": "restored",
       "rationale": "Restored as Android support analysis; it does not add a public MCP family."
+    },
+    {
+      "path": "docs/reference/directory-identity.md",
+      "classification": "support",
+      "action": "restored",
+      "rationale": "Shared Android-fork documentation (contracts, development, reference, or generic binary diagnostics) retained as Android support analysis without adding a public family."
+    },
+    {
+      "path": "docs/reference/rea-limit-inventory.md",
+      "classification": "support",
+      "action": "restored",
+      "rationale": "Shared Android-fork documentation (contracts, development, reference, or generic binary diagnostics) retained as Android support analysis without adding a public family."
+    },
+    {
+      "path": "docs/reference/supported-targets.md",
+      "classification": "support",
+      "action": "restored",
+      "rationale": "Shared Android-fork documentation (contracts, development, reference, or generic binary diagnostics) retained as Android support analysis without adding a public family."
+    },
+    {
+      "path": "docs/reference/target-failures.md",
+      "classification": "support",
+      "action": "restored",
+      "rationale": "Shared Android-fork documentation (contracts, development, reference, or generic binary diagnostics) retained as Android support analysis without adding a public family."
+    },
+    {
+      "path": "docs/releases/7.0.0-android.md",
+      "classification": "current",
+      "action": "added",
+      "rationale": "Android-only documentation for a published family, provider, or Android support-analysis area in this fork."
+    },
+    {
+      "path": "docs/releasing.md",
+      "classification": "support",
+      "action": "restored",
+      "rationale": "Shared Android-fork documentation (contracts, development, reference, or generic binary diagnostics) retained as Android support analysis without adding a public family."
     },
     {
       "path": "docs/reverse-engineering-tools.md",
@@ -434,10 +787,17 @@
       "rationale": "The page targets a non-Android platform or a provider surface that remains disabled in the public catalog."
     },
     {
+      "path": "docs/roadmap.md",
+      "classification": "support",
+      "action": "restored",
+      "rationale": "Shared Android-fork documentation (contracts, development, reference, or generic binary diagnostics) retained as Android support analysis without adding a public family."
+    },
+    {
       "path": "docs/rust-binaries.md",
       "classification": "support",
       "action": "merged",
-      "rationale": "Android-relevant cross-language or helper context is represented in android-cross-language-libraries.md or the native guide."
+      "rationale": "Android-relevant cross-language or helper context is represented in android-cross-language-libraries.md or the native guide.",
+      "merged_into": "docs/android-cross-language-libraries.md"
     },
     {
       "path": "docs/signal-recordings.md",
@@ -465,12 +825,6 @@
     },
     {
       "path": "docs/specs/2356-wasm-interface-comparison/verification.md",
-      "classification": "non-android",
-      "action": "removed",
-      "rationale": "The page targets a non-Android platform or a provider surface that remains disabled in the public catalog."
-    },
-    {
-      "path": "docs/specs/agent-environments/README.md",
       "classification": "non-android",
       "action": "removed",
       "rationale": "The page targets a non-Android platform or a provider surface that remains disabled in the public catalog."
@@ -711,6 +1065,12 @@
     },
     {
       "path": "docs/specs/agent-environments/prefix-variance/verification.md",
+      "classification": "non-android",
+      "action": "removed",
+      "rationale": "The page targets a non-Android platform or a provider surface that remains disabled in the public catalog."
+    },
+    {
+      "path": "docs/specs/agent-environments/README.md",
       "classification": "non-android",
       "action": "removed",
       "rationale": "The page targets a non-Android platform or a provider surface that remains disabled in the public catalog."
@@ -1220,6 +1580,12 @@
       "rationale": "The page targets a non-Android platform or a provider surface that remains disabled in the public catalog."
     },
     {
+      "path": "docs/specs/apk-signature/spec.md",
+      "classification": "current",
+      "action": "added",
+      "rationale": "Android-only documentation for a published family, provider, or Android support-analysis area in this fork."
+    },
+    {
       "path": "docs/specs/solidity/cbor-metadata/plan.md",
       "classification": "non-android",
       "action": "removed",
@@ -1250,6 +1616,18 @@
       "rationale": "Restored as Android support analysis; it does not add a public MCP family."
     },
     {
+      "path": "docs/testing.md",
+      "classification": "support",
+      "action": "restored",
+      "rationale": "Shared Android-fork documentation (contracts, development, reference, or generic binary diagnostics) retained as Android support analysis without adding a public family."
+    },
+    {
+      "path": "docs/tool-design.md",
+      "classification": "support",
+      "action": "restored",
+      "rationale": "Shared Android-fork documentation (contracts, development, reference, or generic binary diagnostics) retained as Android support analysis without adding a public family."
+    },
+    {
       "path": "docs/uimage.md",
       "classification": "non-android",
       "action": "removed",
@@ -1258,14 +1636,38 @@
     {
       "path": "docs/unityfs.md",
       "classification": "support",
-      "action": "merged",
-      "rationale": "Android-relevant cross-language or helper context is represented in android-cross-language-libraries.md or the native guide."
+      "action": "restored",
+      "rationale": "Unity AssetBundle inventory and extraction is Android cross-language support analysis. Retained as a standalone page; it adds no public MCP family."
     },
     {
       "path": "docs/verification/analysis-efficiency/mcp-integer-allocation.md",
       "classification": "historical",
       "action": "retained-evidence",
       "rationale": "Historical verification record retained without treating its technology as a current public capability."
+    },
+    {
+      "path": "docs/verification/android-jni-bindings-2026-10-27.md",
+      "classification": "historical",
+      "action": "retained-evidence",
+      "rationale": "Dated verification record retained as evidence of an executed check. It records what was measured at that time and is not a current capability claim."
+    },
+    {
+      "path": "docs/verification/android-manifest-components-2026-10-24.md",
+      "classification": "historical",
+      "action": "retained-evidence",
+      "rationale": "Dated verification record retained as evidence of an executed check. It records what was measured at that time and is not a current capability claim."
+    },
+    {
+      "path": "docs/verification/android-r8-mapping-2026-10-27.md",
+      "classification": "historical",
+      "action": "retained-evidence",
+      "rationale": "Dated verification record retained as evidence of an executed check. It records what was measured at that time and is not a current capability claim."
+    },
+    {
+      "path": "docs/verification/apk-signature-2026-10-22.md",
+      "classification": "historical",
+      "action": "retained-evidence",
+      "rationale": "Dated verification record retained as evidence of an executed check. It records what was measured at that time and is not a current capability claim."
     },
     {
       "path": "docs/verification/apple-ips-2026-10-24.md",
@@ -1290,6 +1692,18 @@
       "classification": "historical",
       "action": "retained-evidence",
       "rationale": "Historical verification record retained without treating its technology as a current public capability."
+    },
+    {
+      "path": "docs/verification/cli-version-report-2026-10-23.md",
+      "classification": "historical",
+      "action": "retained-evidence",
+      "rationale": "Dated verification record retained as evidence of an executed check. It records what was measured at that time and is not a current capability claim."
+    },
+    {
+      "path": "docs/verification/dwarf-units-2026-10-31.md",
+      "classification": "historical",
+      "action": "retained-evidence",
+      "rationale": "Dated verification record retained as evidence of an executed check. It records what was measured at that time and is not a current capability claim."
     },
     {
       "path": "docs/verification/electron-cancellation-2026-10-16.md",
@@ -1320,6 +1734,12 @@
       "classification": "historical",
       "action": "retained-evidence",
       "rationale": "Historical verification record retained without treating its technology as a current public capability."
+    },
+    {
+      "path": "docs/verification/ghidra-procedure-timeout-2026-10-23.md",
+      "classification": "historical",
+      "action": "retained-evidence",
+      "rationale": "Dated verification record retained as evidence of an executed check. It records what was measured at that time and is not a current capability claim."
     },
     {
       "path": "docs/verification/gpu-code-objects-2026-10-21.md",
@@ -1394,6 +1814,30 @@
       "rationale": "Historical verification record retained without treating its technology as a current public capability."
     },
     {
+      "path": "docs/verification/mcp-catalog-codex-2026-11-05.md",
+      "classification": "historical",
+      "action": "retained-evidence",
+      "rationale": "Dated verification record retained as evidence of an executed check. It records what was measured at that time and is not a current capability claim."
+    },
+    {
+      "path": "docs/verification/native-decompile-directory-2026-10-23.md",
+      "classification": "historical",
+      "action": "retained-evidence",
+      "rationale": "Dated verification record retained as evidence of an executed check. It records what was measured at that time and is not a current capability claim."
+    },
+    {
+      "path": "docs/verification/native-function-summary-2026-10-23.md",
+      "classification": "historical",
+      "action": "retained-evidence",
+      "rationale": "Dated verification record retained as evidence of an executed check. It records what was measured at that time and is not a current capability claim."
+    },
+    {
+      "path": "docs/verification/ntfs-metadata-2026-11-11.md",
+      "classification": "historical",
+      "action": "retained-evidence",
+      "rationale": "Dated verification record retained as evidence of an executed check. It records what was measured at that time and is not a current capability claim."
+    },
+    {
       "path": "docs/verification/pe-imports-2026-10-24.md",
       "classification": "historical",
       "action": "retained-evidence",
@@ -1404,6 +1848,18 @@
       "classification": "historical",
       "action": "retained-evidence",
       "rationale": "Historical verification record retained without treating its technology as a current public capability."
+    },
+    {
+      "path": "docs/verification/release-exposure-2026-10-31.md",
+      "classification": "historical",
+      "action": "retained-evidence",
+      "rationale": "Dated verification record retained as evidence of an executed check. It records what was measured at that time and is not a current capability claim."
+    },
+    {
+      "path": "docs/verification/runtime-analysis-settings.md",
+      "classification": "historical",
+      "action": "retained-evidence",
+      "rationale": "Dated verification record retained as evidence of an executed check. It records what was measured at that time and is not a current capability claim."
     },
     {
       "path": "docs/verification/web-bundle-paging-2026-10-26.md",
@@ -1448,22 +1904,28 @@
       "rationale": "No Android-specific usage or shared consumer was established."
     },
     {
+      "path": "docs/windows-ghidra-p0.md",
+      "classification": "current",
+      "action": "added",
+      "rationale": "Android-only documentation for a published family, provider, or Android support-analysis area in this fork."
+    },
+    {
       "path": "tests/fixtures/native-macos/archive-xml-encoding/README.md",
-      "classification": "non-android",
-      "action": "removed",
-      "rationale": "No Android-specific usage or shared consumer was established."
+      "classification": "support",
+      "action": "restored",
+      "rationale": "Retained fixture documentation for a reader that stays in the tree as Android support analysis. The file documents how the checked-in fixture bytes were produced; it is not a public capability claim."
     },
     {
       "path": "tests/fixtures/native-macos/dyld-inventory/README.md",
-      "classification": "non-android",
-      "action": "removed",
-      "rationale": "No Android-specific usage or shared consumer was established."
+      "classification": "support",
+      "action": "restored",
+      "rationale": "Retained fixture documentation for a reader that stays in the tree as Android support analysis. The file documents how the checked-in fixture bytes were produced; it is not a public capability claim."
     },
     {
       "path": "tests/fixtures/native-macos/lipo-same-cpu/README.md",
-      "classification": "non-android",
-      "action": "removed",
-      "rationale": "No Android-specific usage or shared consumer was established."
+      "classification": "support",
+      "action": "restored",
+      "rationale": "Retained fixture documentation for a reader that stays in the tree as Android support analysis. The file documents how the checked-in fixture bytes were produced; it is not a public capability claim."
     },
     {
       "path": "tests/fixtures/native-macos/load-command-text-values/README.md",
@@ -1479,9 +1941,9 @@
     },
     {
       "path": "tests/fixtures/wasm/README.md",
-      "classification": "non-android",
-      "action": "removed",
-      "rationale": "No Android-specific usage or shared consumer was established."
+      "classification": "support",
+      "action": "restored",
+      "rationale": "Retained fixture documentation for a reader that stays in the tree as Android support analysis. The file documents how the checked-in fixture bytes were produced; it is not a public capability claim."
     },
     {
       "path": "third_party/evmole/README.md",
@@ -1521,12 +1983,6 @@
     },
     {
       "path": "website/AGENTS.md",
-      "classification": "support",
-      "action": "restored",
-      "rationale": "Restored for Android website provenance or publishing support."
-    },
-    {
-      "path": "website/README.md",
       "classification": "support",
       "action": "restored",
       "rationale": "Restored for Android website provenance or publishing support."
@@ -1604,10 +2060,154 @@
       "rationale": "Restored for Android website provenance or publishing support."
     },
     {
+      "path": "website/public/blog/index.html",
+      "classification": "historical",
+      "action": "retained-evidence",
+      "rationale": "Legacy website page retained for provenance with its historical-page notice. It is not a current Android capability claim."
+    },
+    {
+      "path": "website/public/blog/reverse-engineering-models/index.html",
+      "classification": "historical",
+      "action": "retained-evidence",
+      "rationale": "Legacy website page retained for provenance with its historical-page notice. It is not a current Android capability claim."
+    },
+    {
+      "path": "website/public/blog/touhou-reconstruction/index.html",
+      "classification": "historical",
+      "action": "retained-evidence",
+      "rationale": "Legacy website page retained for provenance with its historical-page notice. It is not a current Android capability claim."
+    },
+    {
+      "path": "website/public/contributors/index.html",
+      "classification": "support",
+      "action": "restored",
+      "rationale": "Website page or template retained as Android-only documentation surface support without presenting a removed target or provider as current."
+    },
+    {
+      "path": "website/public/examples/dino-lab/index.html",
+      "classification": "historical",
+      "action": "retained-evidence",
+      "rationale": "Legacy website page retained for provenance with its historical-page notice. It is not a current Android capability claim."
+    },
+    {
+      "path": "website/public/examples/notes-electron/index.html",
+      "classification": "historical",
+      "action": "retained-evidence",
+      "rationale": "Legacy website page retained for provenance with its historical-page notice. It is not a current Android capability claim."
+    },
+    {
+      "path": "website/public/examples/notes-web/index.html",
+      "classification": "historical",
+      "action": "retained-evidence",
+      "rationale": "Legacy website page retained for provenance with its historical-page notice. It is not a current Android capability claim."
+    },
+    {
+      "path": "website/public/faq/index.html",
+      "classification": "support",
+      "action": "restored",
+      "rationale": "Website page or template retained as Android-only documentation surface support without presenting a removed target or provider as current."
+    },
+    {
+      "path": "website/public/first-investigation/index.html",
+      "classification": "support",
+      "action": "restored",
+      "rationale": "Website page or template retained as Android-only documentation surface support without presenting a removed target or provider as current."
+    },
+    {
+      "path": "website/public/get-started/index.html",
+      "classification": "support",
+      "action": "restored",
+      "rationale": "Website page or template retained as Android-only documentation surface support without presenting a removed target or provider as current."
+    },
+    {
+      "path": "website/public/guides/browser/index.html",
+      "classification": "historical",
+      "action": "retained-evidence",
+      "rationale": "Legacy website page retained for provenance with its historical-page notice. It is not a current Android capability claim."
+    },
+    {
+      "path": "website/public/guides/index.html",
+      "classification": "support",
+      "action": "restored",
+      "rationale": "Website page or template retained as Android-only documentation surface support without presenting a removed target or provider as current."
+    },
+    {
+      "path": "website/public/guides/javascript/index.html",
+      "classification": "historical",
+      "action": "retained-evidence",
+      "rationale": "Legacy website page retained for provenance with its historical-page notice. It is not a current Android capability claim."
+    },
+    {
+      "path": "website/public/guides/native/index.html",
+      "classification": "support",
+      "action": "restored",
+      "rationale": "Website page or template retained as Android-only documentation surface support without presenting a removed target or provider as current."
+    },
+    {
+      "path": "website/public/guides/rl-environments/index.html",
+      "classification": "historical",
+      "action": "retained-evidence",
+      "rationale": "Legacy website page retained for provenance with its historical-page notice. It is not a current Android capability claim."
+    },
+    {
+      "path": "website/public/index.html",
+      "classification": "support",
+      "action": "restored",
+      "rationale": "Website page or template retained as Android-only documentation surface support without presenting a removed target or provider as current."
+    },
+    {
+      "path": "website/public/showcase/aegis/index.html",
+      "classification": "historical",
+      "action": "retained-evidence",
+      "rationale": "Legacy website page retained for provenance with its historical-page notice. It is not a current Android capability claim."
+    },
+    {
+      "path": "website/public/showcase/ctf/index.html",
+      "classification": "historical",
+      "action": "retained-evidence",
+      "rationale": "Legacy website page retained for provenance with its historical-page notice. It is not a current Android capability claim."
+    },
+    {
+      "path": "website/public/showcase/dx-ball/index.html",
+      "classification": "historical",
+      "action": "retained-evidence",
+      "rationale": "Legacy website page retained for provenance with its historical-page notice. It is not a current Android capability claim."
+    },
+    {
+      "path": "website/public/showcase/index.html",
+      "classification": "support",
+      "action": "restored",
+      "rationale": "Website page or template retained as Android-only documentation surface support without presenting a removed target or provider as current."
+    },
+    {
+      "path": "website/public/showcase/notion/index.html",
+      "classification": "historical",
+      "action": "retained-evidence",
+      "rationale": "Legacy website page retained for provenance with its historical-page notice. It is not a current Android capability claim."
+    },
+    {
+      "path": "website/public/showcase/th04/index.html",
+      "classification": "historical",
+      "action": "retained-evidence",
+      "rationale": "Legacy website page retained for provenance with its historical-page notice. It is not a current Android capability claim."
+    },
+    {
+      "path": "website/README.md",
+      "classification": "support",
+      "action": "restored",
+      "rationale": "Restored for Android website provenance or publishing support."
+    },
+    {
       "path": "website/style-guide.md",
       "classification": "support",
       "action": "restored",
       "rationale": "Restored for Android website provenance or publishing support."
+    },
+    {
+      "path": "website/templates/page.html",
+      "classification": "support",
+      "action": "restored",
+      "rationale": "Website page or template retained as Android-only documentation surface support without presenting a removed target or provider as current."
     }
   ]
 }

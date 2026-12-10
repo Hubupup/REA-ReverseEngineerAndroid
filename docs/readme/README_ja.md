@@ -370,7 +370,7 @@ Ghidra または IDA です。Hopper と Kuna は登録されません。
 
 - [Android content audit](../maintenance/android-content-audit.json): per-path restoration and deletion decisions.
 
-- [対応エージェント](../getting-started/installation.md#supported-agents)、[MCP レジストリ](../getting-started/installation.md#mcp-registry)、[生成カタログ](../reference/mcp-contracts.md#generated-catalog)：セットアップ面と現在のツール一覧。
+- [対応エージェント](../installation.md#supported-agents)、[MCP レジストリ](../installation.md#mcp-registry)、[生成カタログ](../mcp-contracts.md#generated-catalog)：セットアップ面と現在のツール一覧。
 
 - [Android サポート分析](../android-system-images.md)、[多言語ライブラリ](../android-cross-language-libraries.md)、[SQLite データベース](../sqlite-databases.md)、[パケットキャプチャ](../packet-captures.md)、[プロセスキャプチャ](../process-capture.md)、[クラッシュ記録](../recorded-crashes.md)：公開 MCP family を追加しないサポート文書です。
 

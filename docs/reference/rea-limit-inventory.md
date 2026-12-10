@@ -68,7 +68,7 @@ override is `source: "runtime"`. The structured field is `update_mode: "runtime"
 | `delivery.agent_result_budget_bytes`         | `REA_AGENT_RESULT_BUDGET_BYTES`                  | `src/domain/analysisResourceLimits.ts`                        | 32768                                     |  4096 |                               10485760 | per operation         |
 | `delivery.cli_retained_evidence_bytes`       | `REA_CLI_RETAINED_EVIDENCE_BYTES`                | `src/domain/analysisResourceLimits.ts`                        | 268435456                                 |     0 |                            68719476736 | per CLI invocation    |
 
-See [Agent result budget](limits-and-recovery.md#agent-result-budget) for
+See [Agent result budget](../design/limits-and-recovery.md) for
 `delivery.agent_result_budget_bytes` and `delivery.cli_retained_evidence_bytes`
 delivery and recovery behavior.
 
@@ -252,7 +252,7 @@ Refusals that still name a per-call control only in prose are counted by
 Fixed ceilings are listed with their class and reason in
 `scripts/verify/fixed-ceiling-registry.json`, which `npm run lint` checks with
 `scripts/verify/fixed-ceilings.mjs`; see
-[keep a fixed ceiling honest](limits-and-recovery.md#keep-a-fixed-ceiling-honest).
+[keep a fixed ceiling honest](../design/limits-and-recovery.md).
 Entries classed `pending` are resource limits awaiting a control, tracked in
 [#14235](https://github.com/morluto/rea/issues/14235) (native readers,
 including IL2CPP's remaining allowances),

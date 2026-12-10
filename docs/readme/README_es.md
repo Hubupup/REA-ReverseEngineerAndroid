@@ -374,7 +374,7 @@ modelo aplica su propia política de datos.
 
 - [Android content audit](../maintenance/android-content-audit.json): per-path restoration and deletion decisions.
 
-- [Agentes compatibles](../getting-started/installation.md#supported-agents), [registro MCP](../getting-started/installation.md#mcp-registry) y [catálogo generado](../reference/mcp-contracts.md#generated-catalog): superficies de configuración e inventario actual de herramientas.
+- [Agentes compatibles](../installation.md#supported-agents), [registro MCP](../installation.md#mcp-registry) y [catálogo generado](../mcp-contracts.md#generated-catalog): superficies de configuración e inventario actual de herramientas.
 
 - [Análisis de soporte de Android](../android-system-images.md), [bibliotecas multilingües](../android-cross-language-libraries.md), [bases de datos SQLite](../sqlite-databases.md), [capturas de paquetes](../packet-captures.md), [captura de procesos](../process-capture.md) y [registros de fallos](../recorded-crashes.md): documentación de soporte que no añade una familia MCP pública.
 

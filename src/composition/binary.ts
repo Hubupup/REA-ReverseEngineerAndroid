@@ -1,31 +1,28 @@
 import type { SessionLimitationDelivery } from "../application/binary/SessionLimitationContext.js";
 import type { AnalysisSettingsReader } from "../domain/analysisSettings.js";
 import { runtimeAnalysisConfig } from "../config/runtimeAnalysisSettings.js";
-import { isAppleDispatchMetadataTarget } from "../domain/native/objcSwiftMetadata.js";
 import { snapshotEnvironment } from "../process/snapshotEnvironment.js";
 import type { AppConfig } from "../config/types.js";
 import type { BinarySession } from "../application/binary/BinarySession.js";
 import type { ArtifactPathInspectionDependencies } from "../application/artifacts/ArtifactPathInspection.js";
-import { HopperProvider } from "../hopper/HopperProvider.js";
 import { GhidraProvider } from "../ghidra/GhidraProvider.js";
 import { createIdaMcpConnection } from "../ida/IdaMcpConnection.js";
 import { IdaProvider } from "../ida/IdaProvider.js";
-import { KunaProvider } from "../kuna/KunaProvider.js";
 import type { Logger } from "pino";
-import {
-  auxiliaryAnalysisProviderDeclarations,
-  managedStaticProviderDeclaration,
-} from "./auxiliaryAnalysisProviders.js";
+import { managedStaticProviderDeclaration } from "./auxiliaryAnalysisProviders.js";
 import { AnalysisProviderRegistry } from "../application/binary/AnalysisProviderRegistry.js";
 import { composeBinarySession } from "../application/binary/BinarySessionComposition.js";
-import { LINUX_HOPPER_LAUNCHER_VERIFICATION } from "../application/LinuxHopper.js";
 import { LazyAnalysisProvider } from "../application/binary/LazyAnalysisProvider.js";
 import { HOST_PLATFORM } from "../platform/HostPlatform.js";
-import { combineBundleResourceClients } from "../application/binary/BundleResourceSession.js";
-import {
-  BUNDLE_ARTIFACT_RESOURCE_OPERATIONS,
-  BUNDLE_NATIVE_RESOURCE_OPERATIONS,
-} from "../ports/BundleResourceOperations.js";
+import { artifactCapabilities } from "../artifacts/ArtifactProviderMetadata.js";
+import { ARTIFACT_GRAPH_PROVIDER } from "../domain/investigationProviders.js";
+import type { AnalysisProvider } from "../ports/AnalysisProvider.js";
+
+/** Artifact operations published by the Android-only MCP surface. */
+const ANDROID_ARTIFACT_OPERATIONS: ReadonlySet<string> = new Set([
+  "inspect_artifact",
+  "extract_artifact",
+]);
 
 /**
  * Compose the target-switching runtime shared directly by CLI and MCP adapters.
@@ -46,12 +43,15 @@ export const createBinarySession = (
     runtimeAnalysisConfig(config, settings),
     logger,
     selectedEnvironment,
-    undefined,
     settings,
     sessionLimitations,
   );
 
-/** Prefer byte-backed dispatch inspection while retaining deep symbol fallback. */
+/**
+ * Compose the deep session a dispatch-metadata inspection would use. The
+ * Android-only surface publishes no dispatch-metadata operation, so this
+ * factory selects the same Ghidra/IDA candidates as `createBinarySession`.
+ */
 export const createNativeDispatchBinarySession = (
   config: AppConfig,
   logger: Logger,
@@ -61,99 +61,49 @@ export const createNativeDispatchBinarySession = (
     runtimeAnalysisConfig(config),
     logger,
     selectedEnvironment,
-    "inspect_native_dispatch_metadata",
   );
 
 const composeDeepBinarySession = (
   config: AppConfig,
   logger: Logger,
   selectedEnvironment: Readonly<NodeJS.ProcessEnv>,
-  inspection?: "inspect_native_dispatch_metadata",
   settings?: AnalysisSettingsReader,
   sessionLimitations?: SessionLimitationDelivery,
 ): BinarySession => {
   const platform = HOST_PLATFORM.platform;
   const environment = snapshotEnvironment(selectedEnvironment, platform);
-  const hopper = new HopperProvider(
-    config,
-    logger,
-    environment,
-    platform,
-    LINUX_HOPPER_LAUNCHER_VERIFICATION,
-  );
   const ghidra = new GhidraProvider(config, logger, environment);
   const ida = new IdaProvider(config, environment, (registration, selected) =>
     createIdaMcpConnection(registration, selected, { platform }),
   );
-  const kuna = new KunaProvider(environment, {
-    regexMatchingDeadline: config.regexMatchingDeadline,
-    regexWorkerHeapRequest: config.regexWorkerHeapRequest,
-  });
-  const auxiliaryDeclarations = auxiliaryAnalysisProviderDeclarations(
-    environment,
-    platform,
-    settings,
-  );
-  const nativeInspectionAvailable =
-    inspection !== undefined &&
-    auxiliaryDeclarations.some(({ capabilities }) =>
-      capabilities.some(
-        ({ operation, available }) => operation === inspection && available,
-      ),
-    );
   return composeBinarySession(
-    new AnalysisProviderRegistry(
-      [hopper, ghidra, ida, kuna],
-      config.analysisProvider,
-      nativeInspectionAvailable ? isAppleDispatchMetadataTarget : undefined,
-    ),
-    auxiliaryDeclarations.map(
-      (declaration) => new LazyAnalysisProvider(declaration),
-    ),
-    createBundleResourceFactory(environment, platform, settings),
+    new AnalysisProviderRegistry([ghidra, ida], config.analysisProvider),
+    [artifactAuxiliaryProvider(environment, platform, settings)],
+    undefined,
     sessionLimitations,
   );
 };
 
-const createBundleResourceFactory = (
+/**
+ * Serve the allowlisted archive operations without adding deep-engine
+ * candidates. The provider loads only when an artifact operation first runs.
+ */
+const artifactAuxiliaryProvider = (
   environment: Readonly<NodeJS.ProcessEnv>,
   platform: NodeJS.Platform,
   settings?: AnalysisSettingsReader,
-) => {
-  return {
-    createClient: async (
-      root: import("../domain/apple/bundleResourceRoot.js").ResolvedAppBundleResourceRoot,
-    ) => {
-      const [{ ArtifactProvider }, { NativeMacOSProvider }] = await Promise.all(
-        [
-          import("../artifacts/ArtifactProvider.js"),
-          import("../native/NativeMacOSProvider.js"),
-        ],
-      );
-      const artifact = new ArtifactProvider(environment, platform, settings);
-      const native = new NativeMacOSProvider(environment, undefined, platform);
-      const capabilities = [
-        ...artifact
-          .capabilities()
-          .filter(({ operation }) =>
-            BUNDLE_ARTIFACT_RESOURCE_OPERATIONS.has(operation),
-          ),
-        ...native
-          .capabilities()
-          .filter(({ operation }) =>
-            BUNDLE_NATIVE_RESOURCE_OPERATIONS.has(operation),
-          ),
-      ];
-      return {
-        client: combineBundleResourceClients(
-          artifact.createBundleResourceClient(root),
-          native.createBundleResourceClient(root),
-        ),
-        capabilities,
-      };
+): AnalysisProvider =>
+  new LazyAnalysisProvider({
+    identity: ARTIFACT_GRAPH_PROVIDER,
+    capabilities: artifactCapabilities(platform).filter(({ operation }) =>
+      ANDROID_ARTIFACT_OPERATIONS.has(operation),
+    ),
+    load: async () => {
+      const { ArtifactProvider } =
+        await import("../artifacts/ArtifactProvider.js");
+      return new ArtifactProvider(environment, platform, settings);
     },
-  };
-};
+  });
 
 /** Compose an execution-free managed session without native provider selection. */
 export const createManagedBinarySession = (): BinarySession =>
@@ -161,26 +111,26 @@ export const createManagedBinarySession = (): BinarySession =>
     new LazyAnalysisProvider(managedStaticProviderDeclaration()),
   ]);
 
-/** Compose the artifact operations without candidates for deep analysis engines. */
+/**
+ * Compose the artifact operations without candidates for deep analysis
+ * engines. Only the allowlisted archive operations are served.
+ */
 export const createArtifactBinarySession = (
   selectedEnvironment: Readonly<NodeJS.ProcessEnv>,
   platform: NodeJS.Platform = HOST_PLATFORM.platform,
   settings?: AnalysisSettingsReader,
 ): Promise<BinarySession> =>
-  import("../artifacts/ArtifactProvider.js").then(({ ArtifactProvider }) =>
+  Promise.resolve(
     composeBinarySession(
       new AnalysisProviderRegistry([]),
       [
-        new ArtifactProvider(
+        artifactAuxiliaryProvider(
           snapshotEnvironment(selectedEnvironment, platform),
           platform,
           settings,
         ),
       ],
-      createBundleResourceFactory(
-        snapshotEnvironment(selectedEnvironment, platform),
-        platform,
-      ),
+      undefined,
     ),
   );
 
@@ -222,9 +172,6 @@ export const createNativeBinarySession = (
           platform,
         ),
       ],
-      createBundleResourceFactory(
-        snapshotEnvironment(selectedEnvironment, platform),
-        platform,
-      ),
+      undefined,
     ),
   );

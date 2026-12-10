@@ -381,7 +381,7 @@ applique sa propre politique de données.
 
 - [Android content audit](../maintenance/android-content-audit.json): per-path restoration and deletion decisions.
 
-- [Agents pris en charge](../getting-started/installation.md#supported-agents), [registre MCP](../getting-started/installation.md#mcp-registry) et [catalogue généré](../reference/mcp-contracts.md#generated-catalog) : surfaces de configuration et inventaire actuel des outils.
+- [Agents pris en charge](../installation.md#supported-agents), [registre MCP](../installation.md#mcp-registry) et [catalogue généré](../mcp-contracts.md#generated-catalog) : surfaces de configuration et inventaire actuel des outils.
 
 - [Analyse de prise en charge Android](../android-system-images.md), [bibliothèques multilingues](../android-cross-language-libraries.md), [bases SQLite](../sqlite-databases.md), [captures réseau](../packet-captures.md), [capture de processus](../process-capture.md) et [rapports de crash](../recorded-crashes.md) : documentation de support qui n’ajoute pas de famille MCP publique.
 

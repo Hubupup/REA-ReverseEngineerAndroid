@@ -372,7 +372,7 @@ unterliegt seiner eigenen Datenrichtlinie.
 
 - [Android content audit](../maintenance/android-content-audit.json): per-path restoration and deletion decisions.
 
-- [Unterstützte Agenten](../getting-started/installation.md#supported-agents), [MCP-Registrierung](../getting-started/installation.md#mcp-registry) und [generierter Katalog](../reference/mcp-contracts.md#generated-catalog): Einrichtungsflächen und aktuelles Werkzeugverzeichnis.
+- [Unterstützte Agenten](../installation.md#supported-agents), [MCP-Registrierung](../installation.md#mcp-registry) und [generierter Katalog](../mcp-contracts.md#generated-catalog): Einrichtungsflächen und aktuelles Werkzeugverzeichnis.
 
 - [Android-Unterstützungsanalyse](../android-system-images.md), [sprachübergreifende Bibliotheken](../android-cross-language-libraries.md), [SQLite-Datenbanken](../sqlite-databases.md), [Paketaufzeichnungen](../packet-captures.md), [Prozessaufzeichnung](../process-capture.md) und [Absturzprotokolle](../recorded-crashes.md): Support-Dokumentation ohne neue öffentliche MCP-Familie.
 

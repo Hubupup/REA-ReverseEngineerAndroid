@@ -371,7 +371,7 @@ Ghidra 또는 IDA입니다. Hopper와 Kuna는 등록되지 않습니다.
 
 - [Android content audit](../maintenance/android-content-audit.json): per-path restoration and deletion decisions.
 
-- [지원되는 에이전트](../getting-started/installation.md#supported-agents), [MCP 레지스트리](../getting-started/installation.md#mcp-registry) 및 [생성된 카탈로그](../reference/mcp-contracts.md#generated-catalog): 설정 표면과 현재 도구 인벤토리.
+- [지원되는 에이전트](../installation.md#supported-agents), [MCP 레지스트리](../installation.md#mcp-registry) 및 [생성된 카탈로그](../mcp-contracts.md#generated-catalog): 설정 표면과 현재 도구 인벤토리.
 
 - [Android 지원 분석](../android-system-images.md), [다국어 라이브러리](../android-cross-language-libraries.md), [SQLite 데이터베이스](../sqlite-databases.md), [패킷 캡처](../packet-captures.md), [프로세스 캡처](../process-capture.md), [충돌 기록](../recorded-crashes.md): 공개 MCP family를 추가하지 않는 지원 문서입니다.
 

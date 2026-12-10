@@ -4,10 +4,7 @@ import { z } from "zod";
 
 import { omitEnvironmentSettings } from "../process/snapshotEnvironment.js";
 import type { DoctorScope } from "../application/Doctor.js";
-import {
-  DESKTOP_BUILD_PROVIDER_ID,
-  DOCTOR_PROVIDER_IDS,
-} from "../domain/doctorProviderIds.js";
+import { DOCTOR_PROVIDER_IDS } from "../domain/doctorProviderIds.js";
 import {
   isSetupFailure,
   type SetupOptions,
@@ -20,7 +17,6 @@ import {
   mcpToolFamiliesSchema,
   toolFamiliesConstraint,
 } from "../config/mcpToolFamilies.js";
-import { isUpdateFailure } from "../application/UpdateFailure.js";
 import {
   mcpToolCatalogProfileSchema,
   type McpToolCatalogProfile,
@@ -70,22 +66,6 @@ const registerSetupCommand = (
         .boolean()
         .default(false)
         .describe("Approve user-owned setup actions without prompting"),
-      installHopper: z
-        .boolean()
-        .default(false)
-        .describe("Also approve Hopper installation with --yes"),
-      desktopBuild: z
-        .boolean()
-        .default(false)
-        .describe(
-          "Prepare this host for desktop builds: pack REA's build-computer runtime and record the build settings in the selected registrations",
-        ),
-      installAgentenv: z
-        .boolean()
-        .default(false)
-        .describe(
-          "With --desktop-build, also install the agentenv-framework release bundles target with uv",
-        ),
       client: z
         .array(supportedClientSchema)
         .default([])
@@ -244,38 +224,20 @@ const registerMaintenanceCommands = (
       ),
   });
   registerCliCommand(cli, CLI_COMMANDS.update, {
-    description:
-      "Update this REA installation and verify the installed release",
+    description: "Explain how this Android-only source build is refreshed",
     run: ({ structuredOutput }) =>
-      logCliCommand(
-        logger,
-        CLI_COMMANDS.update,
-        async () => {
-          const [{ runUpdate }, { systemUpdateHost }] = await Promise.all([
-            import("../application/Update.js"),
-            import("../application/UpdateRuntime.js"),
-          ]);
-          return runUpdate(
-            PRODUCT_IDENTITY.packageVersion,
-            systemUpdateHost(
-              undefined,
-              undefined,
-              environment,
-              HOST_PLATFORM.platform,
-            ),
-            structuredOutput ? "structured" : "human",
-          );
-        },
-        isUpdateFailure,
-      ),
+      logCliCommand(logger, CLI_COMMANDS.update, async () => ({
+        status: "source_managed",
+        current_version: PRODUCT_IDENTITY.packageVersion,
+        message:
+          "This Android-only fork does not update from upstream npm. Pull the local fork, run npm ci and npm run build:cached, then reinstall or reconnect the client plugin.",
+        format: structuredOutput ? "structured" : "human",
+      })),
   });
 };
 
 interface SetupCommandOptions {
   readonly yes: boolean;
-  readonly installHopper: boolean;
-  readonly desktopBuild: boolean;
-  readonly installAgentenv: boolean;
   readonly client: readonly string[];
   readonly skillClient: readonly string[];
   readonly toolFamilies?: string | undefined;
@@ -361,23 +323,22 @@ const setupRunOptions = (
   hasExplicitScope: boolean,
 ): SetupOptions => {
   const { options } = input;
-  const desktopBuild = desktopBuildSelected(options);
   const agentIntegrationSelected =
     options.allDetected ||
     options.client.length > 0 ||
-    options.skillClient.length > 0 ||
-    desktopBuild;
+    options.skillClient.length > 0;
   const hasSelectedClients =
     hasExplicitScope &&
     (options.client.length > 0 || options.skillClient.length > 0);
   return {
     approved: options.yes && !options.dryRun,
-    installHopper: options.installHopper,
+    // The Android-only fork never installs or upgrades Hopper, desktop-build
+    // runtimes, or agentenv bundles; every provider stays caller-supplied.
+    installHopper: false,
     structured: input.structuredOutput || options.dryRun,
     dryRun: options.dryRun,
     allDetectedClients: options.allDetected,
-    proposeHopper: interactive || options.installHopper,
-    ...desktopBuildOptions(options),
+    proposeHopper: false,
     ...(hasSelectedClients ? { clientIds: options.client } : {}),
     ...(options.skillClient.length > 0
       ? { skillClientIds: options.skillClient }
@@ -407,22 +368,11 @@ const setupRunOptions = (
   };
 };
 
-/** `--install-agentenv` implies `--desktop-build`. */
-const desktopBuildSelected = (options: SetupCommandOptions): boolean =>
-  options.desktopBuild || options.installAgentenv;
-
-const desktopBuildOptions = (
-  options: SetupCommandOptions,
-): Pick<SetupOptions, "desktopBuild" | "installAgentenv"> =>
-  desktopBuildSelected(options)
-    ? { desktopBuild: true, installAgentenv: options.installAgentenv }
-    : {};
-
-/** Providers whose readiness the selected setup requires. */
-const setupProviders = (options: SetupCommandOptions): readonly string[] => [
-  ...(options.installHopper ? ["hopper"] : []),
-  ...(desktopBuildSelected(options) ? [DESKTOP_BUILD_PROVIDER_ID] : []),
-];
+/**
+ * Providers whose readiness the selected setup requires. The Android-only fork
+ * installs no provider, so setup never adds one to the readiness scope.
+ */
+const setupProviders = (_options: SetupCommandOptions): readonly string[] => [];
 
 const setupIsInteractive = (
   options: SetupCommandOptions,
@@ -442,10 +392,7 @@ const setupHasExplicitScope = (options: SetupCommandOptions): boolean =>
   options.allDetected ||
   options.client.length > 0 ||
   options.skillClient.length > 0 ||
-  options.skill !== undefined ||
-  options.installHopper ||
-  options.desktopBuild ||
-  options.installAgentenv;
+  options.skill !== undefined;
 
 const doctorScope = (options: {
   readonly client: readonly string[];
