@@ -10,6 +10,7 @@
 
 [![Catalogue MCP](https://img.shields.io/badge/MCP-117_Android_tools-5c4ee5?style=flat-square)](#tool-catalog)
 [![Prérequis Node.js](https://img.shields.io/badge/Node.js-24.22.1-339933?style=flat-square&logo=nodedotjs&logoColor=white)](#requirements)
+[![Featured in Awesome REA](https://img.shields.io/badge/Featured%20in-Awesome%20REA-f0b429)](https://github.com/AIshihzong/awesome-reverse-engineer-anything)
 [![Licence MIT](https://img.shields.io/badge/license-MIT-f4c430?style=flat-square)](../../LICENSE)
 
 [Démarrage rapide](#quick-start) · [Fonctionnement](#how-it-works) · [Cibles prises en charge](#what-you-can-analyze) · [Fournisseurs](#deep-analysis-providers) · [Configuration de l’agent](#set-up-your-agent) · [FAQ](#faq) · [Documentation](#documentation)
@@ -23,6 +24,10 @@
 > [morluto/rea](https://github.com/morluto/rea), basé sur REA 7.0.0.
 > Il est conçu pour être compilé et exécuté depuis ce checkout local.
 > Il ne se met pas à jour depuis le paquet npm public `rea-agents`.
+
+La documentation de [morluto/rea](https://github.com/morluto/rea) s'applique
+généralement aussi à ce projet ; vous pouvez lire le guide d'utilisation sur
+[https://rea.tools/fr/](https://rea.tools/fr/).
 
 ---
 
@@ -52,6 +57,11 @@ REA:Reverse Engineer Android utilise la version Node.js épinglée dans
 
 ```sh
 npm ci
+```
+
+```sh
+node -v
+npm -v
 ```
 
 L’analyse APK statique nécessite un JDK complet 17 ou plus récent et le JAR
@@ -94,6 +104,16 @@ installe le skill Android-only et sauvegarde la configuration existante.
 
 Le lanceur local est `scripts/rea.mjs`. Si le client exige une commande
 explicite, utilisez son chemin absolu et le même runtime Node.js.
+
+Les clients configurables et leurs setup ID sont listés sous [agents pris en charge](../installation.md#supported-agents). Pour sélectionner un seul client, passez son ID à `--client` :
+
+```sh
+node scripts/rea.mjs setup --client codex
+```
+
+```sh
+node scripts/rea.mjs doctor --client codex --json
+```
 
 ### Interroger l’agent
 
@@ -224,6 +244,21 @@ Utilisez `doctor --provider ghidra`, `doctor --provider ida` ou
 `doctor --provider jadx` pour vérifier la configuration.
 
 Le fork Android-only n’enregistre ni Hopper ni Kuna.
+
+```sh
+java -XshowSettings:properties -version
+javac -version
+```
+
+```sh
+export GHIDRA_INSTALL_DIR="/absolute/path/to/ghidra_12.2_PUBLIC"
+export JAVA_HOME="/absolute/path/to/jdk-25"
+```
+
+```sh
+export REA_IDA_MCP_CONFIG="/absolute/path/to/ida-mcp.json"
+export REA_ANALYSIS_PROVIDER="ida"
+```
 
 ### Inspection APK statique
 
@@ -397,8 +432,6 @@ applique sa propre politique de données.
 - [Instrumentation Frida](../frida-instrumentation.md)
 - [Analyse native](../native-investigation.md)
 - [Tests](../testing.md) et [architecture](../architecture.mermaid)
-
-Signalez les vulnérabilités via [SECURITY.md](../../SECURITY.md).
 
 ## Avertissement
 

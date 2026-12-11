@@ -10,6 +10,7 @@
 
 [![MCP 工具目錄](https://img.shields.io/badge/MCP-117_Android_tools-5c4ee5?style=flat-square)](#tool-catalog)
 [![Node.js 要求](https://img.shields.io/badge/Node.js-24.22.1-339933?style=flat-square&logo=nodedotjs&logoColor=white)](#requirements)
+[![Featured in Awesome REA](https://img.shields.io/badge/Featured%20in-Awesome%20REA-f0b429)](https://github.com/AIshihzong/awesome-reverse-engineer-anything)
 [![MIT 授權](https://img.shields.io/badge/license-MIT-f4c430?style=flat-square)](../../LICENSE)
 
 [快速開始](#quick-start) · [運作方式](#how-it-works) · [可分析內容](#what-you-can-analyze) · [提供方設定](#deep-analysis-providers) · [代理設定](#set-up-your-agent) · [常見問題](#faq) · [文件](#documentation)
@@ -22,6 +23,9 @@
 > 本倉庫是 [morluto/rea](https://github.com/morluto/rea) 的 Android 專用硬分叉，
 > 基於 REA 7.0.0。它設計為從目前本機原始碼檢出建置與執行，
 > 不從公共 `rea-agents` npm 套件更新。
+
+[morluto/rea](https://github.com/morluto/rea) 專案的說明通常也適用本專案，
+您可以前往 [https://rea.tools/zh-TW/](https://rea.tools/zh-TW/) 閱讀使用說明。
 
 ---
 
@@ -47,6 +51,11 @@ REA:Reverse Engineer Android 使用 [.nvmrc](../../.nvmrc) 固定的 Node.js
 
 ```sh
 npm ci
+```
+
+```sh
+node -v
+npm -v
 ```
 
 靜態 APK 分析還需要完整的 JDK 17 或更新版本，以及呼叫方提供的
@@ -88,6 +97,16 @@ REA:Reverse Engineer Android 服務、安裝 Android-only skill，
 
 本機啟動器是 `scripts/rea.mjs`。用戶端需要明確命令時，使用該腳本的絕對路徑，
 並使用建置此原始碼檢出時的相同 Node.js 執行時。
+
+可設定的用戶端及其 setup ID 見[支援的代理](../installation.md#supported-agents)。指定單一用戶端時，把對應 ID 傳給 `--client`：
+
+```sh
+node scripts/rea.mjs setup --client codex
+```
+
+```sh
+node scripts/rea.mjs doctor --client codex --json
+```
 
 ### 向代理提問
 
@@ -214,6 +233,21 @@ node scripts/rea.mjs decompile /absolute/path/libexample.so \
 檢查原生提供方，使用 `--provider jadx` 檢查 Android APK 提供方設定。
 
 Android-only 分支不會註冊 Hopper 或 Kuna。
+
+```sh
+java -XshowSettings:properties -version
+javac -version
+```
+
+```sh
+export GHIDRA_INSTALL_DIR="/absolute/path/to/ghidra_12.2_PUBLIC"
+export JAVA_HOME="/absolute/path/to/jdk-25"
+```
+
+```sh
+export REA_IDA_MCP_CONFIG="/absolute/path/to/ida-mcp.json"
+export REA_ANALYSIS_PROVIDER="ida"
+```
 
 ### 靜態 APK 檢查
 
@@ -391,8 +425,6 @@ Android 原生函式庫使用 Ghidra 或 IDA。此分支不註冊 Hopper 或 Kun
 - [Frida 插樁](../frida-instrumentation.md)。
 - [原生分析](../native-investigation.md)。
 - [測試](../testing.md)與[架構圖](../architecture.mermaid)。
-
-請依照 [SECURITY.md](../../SECURITY.md) 回報漏洞。
 
 ## 免責聲明
 

@@ -10,6 +10,7 @@
 
 [![MCP 도구 카탈로그](https://img.shields.io/badge/MCP-117_Android_tools-5c4ee5?style=flat-square)](#tool-catalog)
 [![Node.js 요구 사항](https://img.shields.io/badge/Node.js-24.22.1-339933?style=flat-square&logo=nodedotjs&logoColor=white)](#requirements)
+[![Featured in Awesome REA](https://img.shields.io/badge/Featured%20in-Awesome%20REA-f0b429)](https://github.com/AIshihzong/awesome-reverse-engineer-anything)
 [![MIT 라이선스](https://img.shields.io/badge/license-MIT-f4c430?style=flat-square)](../../LICENSE)
 
 [빠른 시작](#quick-start) · [작동 방식](#how-it-works) · [분석 대상](#what-you-can-analyze) · [제공자 설정](#deep-analysis-providers) · [에이전트 설정](#set-up-your-agent) · [FAQ](#faq) · [문서](#documentation)
@@ -23,6 +24,10 @@
 > 하드 포크이며 REA 7.0.0을 기반으로 합니다. 현재 로컬 소스 체크아웃에서
 > 빌드하고 실행하도록 설계되었으며 공개 `rea-agents` npm 패키지에서
 > 업데이트하지 않습니다.
+
+[morluto/rea](https://github.com/morluto/rea) 프로젝트의 문서는 일반적으로
+이 프로젝트에도 적용됩니다. 사용 설명서는
+[https://rea.tools/ko/](https://rea.tools/ko/) 에서 확인하세요.
 
 ---
 
@@ -50,6 +55,11 @@ REA:Reverse Engineer Android는 [.nvmrc](../../.nvmrc)에 고정된 Node.js
 
 ```sh
 npm ci
+```
+
+```sh
+node -v
+npm -v
 ```
 
 정적 APK 분석에는 전체 JDK 17 이상과 호출자가 제공하는
@@ -91,6 +101,16 @@ REA:Reverse Engineer Android 서버를 추가하고 Android 전용 skill을 설�
 
 로컬 실행기는 `scripts/rea.mjs`입니다. 클라이언트에 명시적 명령이 필요하면
 절대 경로와 동일한 Node.js 런타임을 사용합니다.
+
+설정 가능한 클라이언트와 setup ID는 [지원되는 에이전트](../installation.md#supported-agents)에 있습니다. 클라이언트 하나를 지정하려면 해당 ID를 `--client`에 전달하세요:
+
+```sh
+node scripts/rea.mjs setup --client codex
+```
+
+```sh
+node scripts/rea.mjs doctor --client codex --json
+```
 
 ### 에이전트에게 요청
 
@@ -215,6 +235,21 @@ node scripts/rea.mjs decompile /absolute/path/libexample.so \
 
 `doctor --provider ghidra`, `--provider ida` 또는 `--provider jadx`로
 제공자를 확인합니다. Hopper와 Kuna는 등록되지 않습니다.
+
+```sh
+java -XshowSettings:properties -version
+javac -version
+```
+
+```sh
+export GHIDRA_INSTALL_DIR="/absolute/path/to/ghidra_12.2_PUBLIC"
+export JAVA_HOME="/absolute/path/to/jdk-25"
+```
+
+```sh
+export REA_IDA_MCP_CONFIG="/absolute/path/to/ida-mcp.json"
+export REA_ANALYSIS_PROVIDER="ida"
+```
 
 ### 정적 APK 검사
 
@@ -387,8 +422,6 @@ Ghidra 또는 IDA입니다. Hopper와 Kuna는 등록되지 않습니다.
 - [Frida](../frida-instrumentation.md)
 - [네이티브 분석](../native-investigation.md)
 - [테스트](../testing.md) 및 [architecture](../architecture.mermaid)
-
-취약점은 [SECURITY.md](../../SECURITY.md)에 따라 보고하세요.
 
 ## 고지
 

@@ -10,6 +10,7 @@
 
 [![MCP-Tool-Katalog](https://img.shields.io/badge/MCP-117_Android_tools-5c4ee5?style=flat-square)](#tool-catalog)
 [![Node.js-Anforderungen](https://img.shields.io/badge/Node.js-24.22.1-339933?style=flat-square&logo=nodedotjs&logoColor=white)](#requirements)
+[![Featured in Awesome REA](https://img.shields.io/badge/Featured%20in-Awesome%20REA-f0b429)](https://github.com/AIshihzong/awesome-reverse-engineer-anything)
 [![MIT-Lizenz](https://img.shields.io/badge/license-MIT-f4c430?style=flat-square)](../../LICENSE)
 
 [Schnellstart](#quick-start) · [Funktionsweise](#how-it-works) · [Unterstützte Ziele](#what-you-can-analyze) · [Provider](#deep-analysis-providers) · [Agent einrichten](#set-up-your-agent) · [FAQ](#faq) · [Dokumentation](#documentation)
@@ -23,6 +24,10 @@
 > [morluto/rea](https://github.com/morluto/rea), basierend auf REA 7.0.0.
 > Es ist für den lokalen Source-Checkout ausgelegt und aktualisiert sich nicht
 > aus dem öffentlichen `rea-agents`-npm-Paket.
+
+Die Dokumentation von [morluto/rea](https://github.com/morluto/rea) gilt
+in der Regel auch für dieses Projekt; die Anleitung findest du unter
+[https://rea.tools/de/](https://rea.tools/de/).
 
 ---
 
@@ -50,6 +55,11 @@ festgelegte Node.js-Version. Abhängigkeiten installieren:
 
 ```sh
 npm ci
+```
+
+```sh
+node -v
+npm -v
 ```
 
 Für statische APK-Analyse werden ein vollständiges JDK 17 oder neuer und das
@@ -91,6 +101,16 @@ und sichert bestehende Konfigurationen.
 
 Der lokale Launcher ist `scripts/rea.mjs`. Für explizite Client-Befehle den
 absoluten Pfad und denselben Node.js-Runtime verwenden.
+
+Die konfigurierbaren Clients und ihre Setup-IDs stehen unter [unterstützte Agenten](../installation.md#supported-agents). Um einen einzelnen Client auszuwählen, übergib seine ID an `--client`:
+
+```sh
+node scripts/rea.mjs setup --client codex
+```
+
+```sh
+node scripts/rea.mjs doctor --client codex --json
+```
 
 ### Agent fragen
 
@@ -216,6 +236,21 @@ node scripts/rea.mjs decompile /absolute/path/libexample.so \
 
 Prüfen Sie Provider mit `doctor --provider ghidra`, `--provider ida` oder
 `--provider jadx`. Hopper und Kuna werden nicht registriert.
+
+```sh
+java -XshowSettings:properties -version
+javac -version
+```
+
+```sh
+export GHIDRA_INSTALL_DIR="/absolute/path/to/ghidra_12.2_PUBLIC"
+export JAVA_HOME="/absolute/path/to/jdk-25"
+```
+
+```sh
+export REA_IDA_MCP_CONFIG="/absolute/path/to/ida-mcp.json"
+export REA_ANALYSIS_PROVIDER="ida"
+```
 
 ### Statische APK-Prüfung
 
@@ -388,8 +423,6 @@ unterliegt seiner eigenen Datenrichtlinie.
 - [Frida](../frida-instrumentation.md)
 - [Native Analyse](../native-investigation.md)
 - [Tests](../testing.md) und [Architektur](../architecture.mermaid)
-
-Sicherheitsprobleme über [SECURITY.md](../../SECURITY.md) melden.
 
 ## Haftungsausschluss
 

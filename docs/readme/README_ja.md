@@ -10,6 +10,7 @@
 
 [![MCP ツールカタログ](https://img.shields.io/badge/MCP-117_Android_tools-5c4ee5?style=flat-square)](#tool-catalog)
 [![Node.js 要件](https://img.shields.io/badge/Node.js-24.22.1-339933?style=flat-square&logo=nodedotjs&logoColor=white)](#requirements)
+[![Featured in Awesome REA](https://img.shields.io/badge/Featured%20in-Awesome%20REA-f0b429)](https://github.com/AIshihzong/awesome-reverse-engineer-anything)
 [![MIT ライセンス](https://img.shields.io/badge/license-MIT-f4c430?style=flat-square)](../../LICENSE)
 
 [クイックスタート](#quick-start) · [仕組み](#how-it-works) · [分析対象](#what-you-can-analyze) · [プロバイダー](#deep-analysis-providers) · [エージェント設定](#set-up-your-agent) · [FAQ](#faq) · [ドキュメント](#documentation)
@@ -23,6 +24,10 @@
 > Android 専用ハードフォークで、REA 7.0.0 を基にしています。
 > 現在のローカルソースチェックアウトからビルドして実行するためのもので、
 > 公開 `rea-agents` npm パッケージからは更新しません。
+
+[morluto/rea](https://github.com/morluto/rea) プロジェクトのドキュメントは
+通常このプロジェクトにも当てはまります。使用方法は
+[https://rea.tools/ja/](https://rea.tools/ja/) をご覧ください。
 
 ---
 
@@ -50,6 +55,11 @@ Node.js バージョンを使用します。依存関係をインストールし
 
 ```sh
 npm ci
+```
+
+```sh
+node -v
+npm -v
 ```
 
 静的 APK 分析には完全な JDK 17 以降と、利用者が用意する
@@ -91,6 +101,16 @@ node scripts/rea.mjs setup
 
 ローカルランチャーは `scripts/rea.mjs` です。クライアントに明示的なコマンドが
 必要な場合は、絶対パスと同じ Node.js ランタイムを使用します。
+
+設定できるクライアントとその setup ID は[サポートされるエージェント](../installation.md#supported-agents)にあります。クライアントを 1 つ指定する場合は、対応する ID を `--client` に渡します：
+
+```sh
+node scripts/rea.mjs setup --client codex
+```
+
+```sh
+node scripts/rea.mjs doctor --client codex --json
+```
 
 ### エージェントに依頼
 
@@ -215,6 +235,21 @@ node scripts/rea.mjs decompile /absolute/path/libexample.so \
 
 `doctor --provider ghidra`、`--provider ida`、`--provider jadx` で設定を
 確認できます。Hopper と Kuna は登録されません。
+
+```sh
+java -XshowSettings:properties -version
+javac -version
+```
+
+```sh
+export GHIDRA_INSTALL_DIR="/absolute/path/to/ghidra_12.2_PUBLIC"
+export JAVA_HOME="/absolute/path/to/jdk-25"
+```
+
+```sh
+export REA_IDA_MCP_CONFIG="/absolute/path/to/ida-mcp.json"
+export REA_ANALYSIS_PROVIDER="ida"
+```
 
 ### 静的 APK 検査
 
@@ -386,8 +421,6 @@ Ghidra または IDA です。Hopper と Kuna は登録されません。
 - [Frida](../frida-instrumentation.md)
 - [ネイティブ分析](../native-investigation.md)
 - [テスト](../testing.md) と [architecture](../architecture.mermaid)
-
-脆弱性は [SECURITY.md](../../SECURITY.md) に従って報告してください。
 
 ## 免責事項
 

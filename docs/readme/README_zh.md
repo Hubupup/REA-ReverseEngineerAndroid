@@ -25,7 +25,7 @@
 > 不从公共 `rea-agents` npm 包更新。
 
 [morluto/rea](https://github.com/morluto/rea) 项目的说明通常也适用本项目，
-您可以访问 [https://rea.tools/zh-CN](https://rea.tools/zh-CN) 阅读使用说明。
+您可以访问 [https://rea.tools/zh-CN/](https://rea.tools/zh-CN/) 阅读使用说明。
 
 ---
 
@@ -51,6 +51,19 @@ REA:Reverse Engineer Android 使用 [.nvmrc](../../.nvmrc) 固定的 Node.js 版
 ```sh
 npm ci
 ```
+
+Node.js 需要 22.x（22.23.4 及以上）、24.x（24.22.1 及以上）或 26.12.1 及以上，
+npm 随 Node.js 一起安装。先确认版本：
+
+```sh
+node -v
+npm -v
+```
+
+如果 `node -v` 显示的版本更旧，或提示找不到命令，请先安装 Node.js 24 LTS。
+
+在 Windows PowerShell 上，如果运行 npm 命令时提示“此系统上禁止运行脚本”，
+改用 `npm.cmd`，例如 `npm.cmd ci`。
 
 静态 APK 分析还需要完整的 JDK 17 或更高版本，以及调用方提供的
 `jadx-headless-mcp-0.8.0-all.jar`。用 `REA_JADX_MCP_JAR` 选择 JAR，
@@ -92,6 +105,32 @@ REA:Reverse Engineer Android 服务、安装 Android-only skill，
 本地启动器是 `scripts/rea.mjs`。客户端需要显式命令时，使用该脚本的绝对路径，
 并使用构建此源码检出时的同一 Node.js 运行时。
 
+可配置的客户端及其 setup ID 见[支持的智能体](../installation.md#supported-agents)。
+指定单个客户端时，把对应 ID 传给 `--client`：
+
+```sh
+node scripts/rea.mjs setup --client codex
+```
+
+在 REA 的客户端列表中，这台电脑上找到的客户端已默认选中。用方向键移动，
+用空格键选中或取消选中，按 Enter 继续。如果没有选中任何客户端，
+就没有助手能使用 REA。
+
+### 检查连接
+
+设置完成后重启客户端。桌面应用（Claude Desktop、Cursor、Windsurf、VS Code）
+需要完全退出后再打开，只关窗口不够；终端助手（Claude Code、Codex、Gemini CLI）
+退出当前会话再启动一次。
+
+在终端中检查连接，把 `codex` 换成你的客户端 setup ID：
+
+```sh
+node scripts/rea.mjs doctor --client codex --json
+```
+
+检查通过时会显示 `"healthy": true`。用编辑器时，还需要在 MCP 设置中启用 REA，
+并在助手聊天中允许使用它的工具。
+
 ### 向智能体提问
 
 ```text
@@ -122,6 +161,20 @@ node scripts/rea.mjs trace-android-references /absolute/path/application.apk com
 并返回带 Evidence 的发现。
 
 ![REA:Reverse Engineer Android 调查流程：智能体询问本地目标，服务检查并追踪目标，智能体使用返回的 Evidence 解释或实现功能。](../../website/public/assets/figures/rea-investigation-flow.svg)
+
+逆向工程就是通过检查程序本身来了解软件如何工作。有了 REA:Reverse Engineer
+Android，你的助手可以追踪代码、解释一个功能，并帮你重新实现它。整个过程分三步：
+
+1. **问一个具体功能**：给助手一个程序或设备，再提一个问题，例如登录流程如何工作、
+   某个校验码如何生成。
+2. **检查程序**：REA:Reverse Engineer Android 帮助助手读取实际的类、方法、资源和
+   原生代码，了解程序运行时的行为。
+3. **理解它，再试着修改**：助手根据这些发现解释行为，或在你的项目里重新实现这个
+   功能，并对照原版验证。
+
+助手拿到的是指令、反编译代码、调用关系和未知项，而不是结论：它需要读懂指令、
+追踪调用，再还原计算过程。你可以就同一段发现继续追问，例如“这些函数调用分别
+做什么”“这个分支对应哪个运算符”。
 
 静态分析不能证明运行时行为。运行时工具只作用于明确选择的设备、包、进程、
 脚本和观察窗口。
@@ -221,6 +274,71 @@ node scripts/rea.mjs decompile /absolute/path/libexample.so \
 检查原生提供方，使用 `--provider jadx` 检查 Android APK 提供方配置。
 
 Android-only 分支不会注册 Hopper 或 Kuna。
+
+### 配置提供方
+
+每个提供方都由调用方提供，REA:Reverse Engineer Android 只读取你配置的环境变量。
+
+**Ghidra**：安装包含 Java 编译器的 64 位 JDK 25 或更新版本，以及 Ghidra 12.2。
+解压发布归档包（不是 Source code），把包含 `ghidraRun` 或 `ghidraRun.bat` 的
+文件夹的完整路径填入 `GHIDRA_INSTALL_DIR`，并把 JDK 路径填入 `JAVA_HOME`。
+先确认 Java 与编译器：
+
+```sh
+java -XshowSettings:properties -version
+javac -version
+```
+
+第一条命令会显示 `java.home`，把该文件夹用于 `JAVA_HOME`。在同一个终端会话中
+设置路径后重新运行 setup，再重启助手：
+
+```sh
+export GHIDRA_INSTALL_DIR="/absolute/path/to/ghidra_12.2_PUBLIC"
+export JAVA_HOME="/absolute/path/to/jdk-25"
+```
+
+Windows PowerShell 使用 `$env:GHIDRA_INSTALL_DIR = "C:/tools/ghidra_12.2_PUBLIC"`
+和 `$env:JAVA_HOME = "C:/tools/jdk-25"`。
+
+**IDA**：按 IDA 分析工具指南准备上游 MCP 注册配置，用文本编辑器把可用的连接
+配置保存为 `ida-mcp.json`。Windows 记事本保存时选择“所有文件”，避免自动添加
+`.txt`。如果使用提供 `idb_open`、`idb_list` 和 `idb_close` 的无界面 supervisor，
+文件可以这样写：
+
+```json
+{
+  "command": "idalib-mcp",
+  "args": ["--stdio", "--max-workers", "1"],
+  "mode": "headless"
+}
+```
+
+然后设置环境变量并检查：
+
+```sh
+export REA_IDA_MCP_CONFIG="/absolute/path/to/ida-mcp.json"
+export REA_ANALYSIS_PROVIDER="ida"
+```
+
+**JADX、ADB、Apktool、Frida、JEB**：分别用 `REA_JADX_MCP_JAR`、
+`REA_ADB_PATH`、`REA_APKTOOL_COMMAND` 选择可执行文件或 JAR；JEB 用
+`REA_JEB_MCP_URL` 选择调用方启动的客户端；Frida 使用调用方提供的 Frida 运行时。
+Android 设备工作流需要 `adb`，资源解码需要 Apktool 2.7.0 或更新版本。
+
+### 故障排查
+
+**助手看不到 REA 工具**：配置后重启或重新连接客户端，用
+`node scripts/rea.mjs doctor --client <setup-id> --json` 检查连接。使用编辑器时，
+在 MCP 设置中启用 REA，并在助手聊天中允许使用它的工具。
+
+**分析工具出现问题**：检查正在使用的分析工具，例如
+`node scripts/rea.mjs doctor --provider ghidra --json`。报告会列出失败的检查和
+建议的下一步。
+
+**Windows、WSL 与含空格的路径**：Windows 客户端和分析工具使用 Windows PowerShell。
+如果编程助手在 WSL 内运行，就在那个 Linux 环境中安装 Node.js 和 REA，并使用
+Linux 路径。无界面分析工具与 REA 运行在同一主机上。在终端里，包含空格的路径
+需要加引号。
 
 ### 静态 APK 检查
 

@@ -27,7 +27,7 @@
 
 The documentation of [morluto/rea](https://github.com/morluto/rea) usually
 applies to this project as well; you can read the usage documentation at
-[https://rea.tools/zh-CN](https://rea.tools/zh-CN).
+[https://rea.tools/](https://rea.tools/).
 
 ---
 
@@ -52,6 +52,20 @@ REA:Reverse Engineer Android uses the Node.js version pinned in
 ```sh
 npm ci
 ```
+
+Node.js 22.x (22.23.4 or newer), 24.x (24.22.1 or newer), or 26.12.1 or newer
+is required; npm ships with Node.js. Check the versions first:
+
+```sh
+node -v
+npm -v
+```
+
+If `node -v` reports an older version or the command is not found, install
+Node.js 24 LTS first.
+
+On Windows PowerShell, if an npm command reports that running scripts is
+disabled on this system, use `npm.cmd` instead, for example `npm.cmd ci`.
 
 Static APK analysis also requires a full JDK 17 or newer and a caller-supplied
 `jadx-headless-mcp-0.8.0-all.jar`. Select the JAR with `REA_JADX_MCP_JAR` and,
@@ -96,6 +110,35 @@ The local launcher is `scripts/rea.mjs`. If the client needs an explicit
 command, use the absolute path to that script with the same Node.js runtime
 used to build this checkout.
 
+The configurable clients and their setup IDs are listed under
+[supported agents](docs/installation.md#supported-agents). To select one
+client, pass its ID to `--client`:
+
+```sh
+node scripts/rea.mjs setup --client codex
+```
+
+In REA's client list, the clients found on this computer are already selected.
+Move with the arrow keys, select or deselect with the space bar, and press
+Enter to continue. If no client is selected, no agent can use REA.
+
+### Check the connection
+
+Restart the client after setup. Desktop applications (Claude Desktop, Cursor,
+Windsurf, VS Code) must be quit completely and reopened; closing the window is
+not enough. Terminal agents (Claude Code, Codex, Gemini CLI) exit the current
+session and start a new one.
+
+Check the connection in a terminal, replacing `codex` with your client's setup
+ID:
+
+```sh
+node scripts/rea.mjs doctor --client codex --json
+```
+
+A passing check reports `"healthy": true`. With an editor, also enable REA in
+the MCP settings and allow its tools in the agent chat.
+
 ### Ask your agent
 
 ```text
@@ -127,6 +170,26 @@ selected APK or device, follows the relevant classes, methods, resources,
 references, and native code, and returns findings with their Evidence.
 
 ![REA:Reverse Engineer Android investigation flow: the agent asks about a local target, REA:Reverse Engineer Android inspects and traces it, and the agent uses the returned Evidence to explain or implement the feature.](website/public/assets/figures/rea-investigation-flow.svg)
+
+Reverse engineering is understanding how software works by examining the
+program itself. With REA:Reverse Engineer Android, your agent can follow code,
+explain a feature, and reimplement it for you. The process has three steps:
+
+1. **Ask about one concrete feature**: give the agent a program or device and
+   one question, such as how the login flow works or how a verification code is
+   generated.
+2. **Inspect the program**: REA:Reverse Engineer Android helps the agent read
+   the actual classes, methods, resources, and native code, and understand the
+   program's runtime behavior.
+3. **Understand it, then try to change it**: the agent explains the behavior from
+   those findings, or reimplements the feature in your project and verifies it
+   against the original.
+
+What the agent receives is instructions, decompiled code, call relationships,
+and unknowns rather than a conclusion: it has to read the instructions, follow
+the calls, and then recover the computation. You can keep asking about the same
+finding, for example "what does each of these function calls do" or "which
+operator does this branch correspond to".
 
 Static analysis does not prove runtime behavior. Runtime tools act only on the
 explicitly selected device, package, process, script, and observation window.
@@ -229,6 +292,76 @@ Run `node scripts/rea.mjs doctor --provider ghidra --json` or
 `--provider jadx` to inspect the Android APK provider configuration.
 
 The Android-only fork does not register Hopper or Kuna.
+
+### Configure providers
+
+Every provider is caller-supplied; REA:Reverse Engineer Android only reads the
+environment variables you configure.
+
+**Ghidra**: install a 64-bit JDK 25 or newer that includes the Java compiler,
+and Ghidra 12.2. Extract the release archive (not the Source code), put the full
+path of the folder containing `ghidraRun` or `ghidraRun.bat` in
+`GHIDRA_INSTALL_DIR`, and put the JDK path in `JAVA_HOME`. Confirm Java and the
+compiler first:
+
+```sh
+java -XshowSettings:properties -version
+javac -version
+```
+
+The first command prints `java.home`; use that folder for `JAVA_HOME`. Set the
+paths in the same terminal session, rerun setup, then restart the agent:
+
+```sh
+export GHIDRA_INSTALL_DIR="/absolute/path/to/ghidra_12.2_PUBLIC"
+export JAVA_HOME="/absolute/path/to/jdk-25"
+```
+
+On Windows PowerShell use `$env:GHIDRA_INSTALL_DIR = "C:/tools/ghidra_12.2_PUBLIC"`
+and `$env:JAVA_HOME = "C:/tools/jdk-25"`.
+
+**IDA**: prepare the upstream MCP registration per the IDA analysis-tool guide,
+then save the usable connection configuration as `ida-mcp.json` in a text
+editor. In Windows Notepad, choose "All files" to avoid appending `.txt`. With
+a headless supervisor that provides `idb_open`, `idb_list` and `idb_close`, the
+file can look like this:
+
+```json
+{
+  "command": "idalib-mcp",
+  "args": ["--stdio", "--max-workers", "1"],
+  "mode": "headless"
+}
+```
+
+Then set the environment variables and check:
+
+```sh
+export REA_IDA_MCP_CONFIG="/absolute/path/to/ida-mcp.json"
+export REA_ANALYSIS_PROVIDER="ida"
+```
+
+**JADX, ADB, Apktool, Frida, JEB**: select the executable or JAR with
+`REA_JADX_MCP_JAR`, `REA_ADB_PATH` and `REA_APKTOOL_COMMAND` respectively; JEB
+selects a caller-started client through `REA_JEB_MCP_URL`; Frida uses a
+caller-supplied Frida runtime. Android device workflows require `adb`, and
+resource decoding requires Apktool 2.7.0 or newer.
+
+### Troubleshooting
+
+**The agent cannot see REA tools**: restart or reconnect the client after
+configuration, and check the connection with
+`node scripts/rea.mjs doctor --client <setup-id> --json`. With an editor, enable
+REA in the MCP settings and allow its tools in the agent chat.
+
+**An analysis tool misbehaves**: check the tool in use, for example
+`node scripts/rea.mjs doctor --provider ghidra --json`. The report lists the
+failing checks and the suggested next step.
+
+**Windows, WSL and paths with spaces**: Windows clients and analysis tools use
+Windows PowerShell. If the agent runs inside WSL, install Node.js and REA in
+that Linux environment and use Linux paths. A headless analysis tool runs on the
+same host as REA. In a terminal, quote paths that contain spaces.
 
 ### Static APK inspection
 
