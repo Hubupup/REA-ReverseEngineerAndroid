@@ -27,8 +27,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .nvmrc
       - name: Fetch checksum-pinned engine and public APK fixture
@@ -39,7 +39,14 @@ jobs:
           export JAVA_HOME="$JAVA_HOME_21_X64"
           android_root="$RUNNER_TEMP/rea-android"
           classes="$android_root/classes"
-          jar="$android_root/jadx-headless-mcp-0.7.1-all.jar"
+          # Read the audited release identity instead of naming a version here,
+          # so a JADX bump cannot leave this lane compiling against a JAR that
+          # scripts/fixtures/android/fetch.mjs no longer downloads.
+          jadx_version="$(node --input-type=module -e "
+            import { JADX_RELEASE } from './src/android/JadxRelease.ts';
+            process.stdout.write(JADX_RELEASE.version);
+          ")"
+          jar="$android_root/jadx-headless-mcp-$jadx_version-all.jar"
           mkdir -p "$classes"
           "$JAVA_HOME/bin/javac" -J-Xmx512m -J-XX:ActiveProcessorCount=2 \
             -classpath "$jar" -d "$classes" \
