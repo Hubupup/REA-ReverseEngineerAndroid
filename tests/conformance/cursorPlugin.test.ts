@@ -45,7 +45,7 @@ describe("Cursor Marketplace plugin", () => {
     const documents = await Promise.all(
       [
         "README.md",
-        "docs/getting-started/installation.md",
+        "docs/installation.md",
         ".cursor-plugin/plugin.json",
         "mcp.json",
       ].map(async (path) => ({

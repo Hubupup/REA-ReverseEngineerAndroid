@@ -37,7 +37,7 @@ export const toolFamilyCatalog = (sources) => {
  * an operation-name intersection alone would advertise an engine this fork
  * never selects.
  */
-const ANDROID_PROVIDER_IDS = new Set([
+export const ANDROID_PROVIDER_IDS = new Set([
   "adb",
   "apk-signature",
   "apktool",
@@ -58,16 +58,13 @@ const ANDROID_PROVIDER_IDS = new Set([
 /** Derive provider capabilities from the same static declarations used by composition. */
 export const providerCatalog = (sources) => {
   const contractNames = new Set(
-    sources.toolFamilies
-      .contractsForToolFamilies(undefined)
-      .map(({ name }) => name),
+    sources.toolContracts.TOOL_CONTRACTS.map(({ name }) => name),
   );
   const providers = new Map();
   for (const declaration of Object.values(
     sources.capabilityDeclarations.CAPABILITY_DECLARATIONS,
   )) {
     for (const { identity, operations } of declaration.providers) {
-      if (!ANDROID_PROVIDER_IDS.has(identity.id)) continue;
       let provider = providers.get(identity.id);
       if (provider === undefined) {
         provider = { ...identity, capabilities: new Set() };
@@ -91,7 +88,10 @@ export const providerCatalog = (sources) => {
         selectedOperations = contracts.map(({ name }) => name);
       }
       for (const operation of selectedOperations) {
-        if (!contractNames.has(operation)) continue;
+        if (!contractNames.has(operation))
+          throw new TypeError(
+            `Provider ${identity.id} declares an unknown analyst operation: ${operation}`,
+          );
         provider.capabilities.add(operation);
       }
     }

@@ -1,6 +1,7 @@
 import { TOOL_CONTRACT_GROUPS, TOOL_CONTRACTS } from "./toolContracts.js";
 import {
   ANDROID_PUBLIC_FAMILY_IDS,
+  isToolFamilyAdvertised,
   type ToolFamilyId,
 } from "./toolFamilyIds.js";
 import { ANDROID_PUBLIC_TOOL_NAMES } from "./androidToolAllowlist.js";
@@ -189,6 +190,21 @@ export const isAndroidPublicTool = (name: string): boolean => {
     (ANDROID_PUBLIC_FAMILY_IDS as readonly string[]).includes(family) &&
     (ANDROID_FULL_FAMILY_IDS.has(family) || ANDROID_PUBLIC_TOOL_NAMES.has(name))
   );
+};
+
+/**
+ * Whether one named tool belongs to the selected Android public surface.
+ * Unknown names stay visible only without a selection so focused servers can
+ * register fixture tools; known non-public tools are never advertised.
+ */
+export const isToolAdvertised = (
+  name: string,
+  selection: ReadonlySet<string> | undefined,
+): boolean => {
+  const family = toolFamilyId(name);
+  return family === undefined
+    ? selection === undefined
+    : isAndroidPublicTool(name) && isToolFamilyAdvertised(selection, family);
 };
 
 /**

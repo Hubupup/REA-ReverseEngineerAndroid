@@ -89,6 +89,17 @@ Frida tools preserve device/process selection, script source identity, session
 state, messages, truncation, cancellation, and cleanup. Closing a Frida session
 detaches instrumentation but does not kill the target.
 
+## Compared artifact format metadata
+
+`compare_artifacts` compares the `format_metadata` of <!-- BEGIN:compare-artifacts:compared-format-metadata-kinds -->UnityFS members (`unityfs-entry`), tar members
+(`tar-entry`), PyInstaller entries (`pyinstaller-entry`), Node SEA members
+(`node-sea-entry`), UBI volumes (`ubi-volume`), ESP image segments
+(`esp-image-segment`), DfuSe elements (`dfuse-element`), ESP flash partitions
+(`esp-flash-partition`), Nintendo DS ROM members (`nds-entry`) and FIT images
+(`fit-image`)<!-- END:compare-artifacts:compared-format-metadata-kinds -->. Other
+artifact formats are inventoried and extracted without a metadata comparison,
+and every compared kind reports unreadable facts as unknown rather than equal.
+
 ## Native tool schemas
 
 Ghidra and IDA use the same provider-neutral native tool contracts. Provider

@@ -28,6 +28,8 @@ export function providerCatalog(sources: ProviderCatalogSources): {
   readonly capabilities: readonly string[];
 }[];
 
+export const ANDROID_PROVIDER_IDS: ReadonlySet<string>;
+
 export function toolFamilyCatalog(sources: {
   readonly toolFamilies: {
     readonly TOOL_FAMILY_DEFINITIONS: readonly {

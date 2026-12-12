@@ -1,7 +1,13 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
 
-import { TOOL_FAMILY_DEFINITIONS, toolFamilyId } from "./toolFamilies.js";
 import {
+  isToolAdvertised,
+  TOOL_FAMILY_DEFINITIONS,
+  toolFamilyId,
+} from "./toolFamilies.js";
+import {
+  ANDROID_PUBLIC_FAMILY_IDS,
+  isToolFamilyAdvertised,
   registerToolFamilies,
   TOOL_FAMILY_IDS,
   type ToolFamilyId,
@@ -54,7 +60,29 @@ describe("tool families", () => {
       ]),
     ) as unknown as { readonly [Id in ToolFamilyId]: () => void };
     registerToolFamilies(registrars);
-    expect(seen).toEqual([...TOOL_FAMILY_IDS]);
+    expect(seen).toEqual([...ANDROID_PUBLIC_FAMILY_IDS]);
+  });
+
+  it("advertises every registered tool without a family scope", () => {
+    expect(isToolFamilyAdvertised(undefined, undefined)).toBe(true);
+    expect(isToolFamilyAdvertised(undefined, "browser")).toBe(false);
+  });
+
+  it("admits only selected Android public families within a scope", () => {
+    const selected = new Set(["adb"]);
+    expect(isToolFamilyAdvertised(selected, "adb")).toBe(true);
+    expect(isToolFamilyAdvertised(selected, "android")).toBe(false);
+    expect(isToolFamilyAdvertised(selected, "browser")).toBe(false);
+    expect(isToolFamilyAdvertised(selected, undefined)).toBe(false);
+  });
+
+  it("admits only exact Android public tools, not every family member", () => {
+    expect(isToolAdvertised("search_guidance", undefined)).toBe(true);
+    expect(isToolAdvertised("analyze_javascript_application", undefined)).toBe(
+      false,
+    );
+    expect(isToolAdvertised("not_a_tool", undefined)).toBe(true);
+    expect(isToolAdvertised("not_a_tool", new Set(["adb"]))).toBe(false);
   });
 
   it("covers every contract exactly once", () => {

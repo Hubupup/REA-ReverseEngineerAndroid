@@ -189,9 +189,7 @@ describe("canonical product catalog drift", () => {
       ],
     };
     const issues = await documentationFactIssues(root, drifted);
-    expect(issues).toContain(
-      "docs/getting-started/installation.md: missing Future Client",
-    );
+    expect(issues).toContain("docs/installation.md: missing Future Client");
     expect(issues).not.toContain("README.md: missing Future Client");
     expect(issues).toContain(
       ".agents/skills/reverse-engineer-anything/references/connection-and-recovery.md: missing `future_client`",

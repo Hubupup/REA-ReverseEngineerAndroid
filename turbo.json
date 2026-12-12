@@ -150,7 +150,11 @@
       "dependsOn": ["artifacts:product-catalog", "artifacts:skills"]
     },
     "docs:check:built": {
-      "dependsOn": ["artifacts:product-catalog", "artifacts:skills"],
+      "dependsOn": [
+        "artifacts:product-catalog",
+        "artifacts:managed-evidence",
+        "artifacts:skills"
+      ],
       "inputs": [
         "package.json",
         "package-lock.json",
@@ -181,7 +185,8 @@
           "globs": [
             "skills/**",
             "docs/public/product-catalog.json",
-            "docs/public/product-catalog.json"
+            "docs/verification/managed-conformance-manifest.json",
+            "docs/verification/managed-conformance-ledger.json"
           ]
         }
       ]

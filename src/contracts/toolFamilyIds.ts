@@ -53,14 +53,18 @@ const androidPublicFamilies: ReadonlySet<string> = new Set(
 export const isToolFamilyId = (value: string): value is ToolFamilyId =>
   (TOOL_FAMILY_IDS as readonly string[]).includes(value);
 
-/** An absent selection advertises every tool. A selected scope admits known families only. */
+/**
+ * An absent selection admits unknown tools and Android public families; a
+ * selected scope admits only selected Android public families.
+ */
 export const isToolFamilyAdvertised = (
   selection: ReadonlySet<string> | undefined,
   family: ToolFamilyId | undefined,
 ): boolean =>
-  family !== undefined &&
-  androidPublicFamilies.has(family) &&
-  (selection === undefined || selection.has(family));
+  family === undefined
+    ? selection === undefined
+    : androidPublicFamilies.has(family) &&
+      (selection === undefined || selection.has(family));
 
 /**
  * Invoke one registrar per published family, in {@link TOOL_FAMILY_IDS} order.

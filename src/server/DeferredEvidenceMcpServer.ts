@@ -18,7 +18,7 @@ import type { McpToolsListPageBudget } from "../config/mcpToolsListPageBudget.js
 import { promptArgumentsSchema } from "./promptArguments.js";
 import { SERVER_START_FAILED } from "./serverStartFailure.js";
 import { OwnerCancellation } from "../domain/analysisErrorCore.js";
-import { isToolFamilyAdvertised } from "../contracts/toolFamilyIds.js";
+import { isToolAdvertised } from "../contracts/toolFamilies.js";
 import { serverInstructions } from "./serverInstructions.js";
 
 type ToolConfig = StandardToolRegistration;
@@ -58,7 +58,6 @@ export class DeferredEvidenceMcpServer extends EvidenceMcpServerCore {
   private runtimeClosed = false;
   private runtimeCleanup: (() => Promise<void>) | undefined;
   private materializing = false;
-  private readonly canAdvertise: (tool: string) => boolean;
 
   constructor(
     catalog: RecordedMcpCatalog,
@@ -85,8 +84,7 @@ export class DeferredEvidenceMcpServer extends EvidenceMcpServerCore {
       options.outputProfile === "compact"
         ? new Set(Object.keys(catalog.compactOutputSchemas ?? {}))
         : undefined;
-    const advertisesTool = (tool: string) =>
-      isToolFamilyAdvertised(families, catalog.toolFamilies[tool]);
+    const advertisesTool = (tool: string) => isToolAdvertised(tool, families);
     super(
       catalog.info,
       {
@@ -117,7 +115,6 @@ export class DeferredEvidenceMcpServer extends EvidenceMcpServerCore {
       recordedCompactTools,
       options.toolsListPageBudget,
     );
-    this.canAdvertise = advertisesTool;
     // The runtime attaches the session ledger; until then nothing is retained.
     this.serveRetainedEvidence(undefined);
     for (const name of catalog.evidenceReferenceAlternatives)
@@ -232,7 +229,7 @@ export class DeferredEvidenceMcpServer extends EvidenceMcpServerCore {
   }
 
   override advertisesTool(name: string): boolean {
-    return this.canAdvertise(name);
+    return isToolAdvertised(name, this.advertisedToolFamilies);
   }
 
   ensureRuntime(): Promise<void> {

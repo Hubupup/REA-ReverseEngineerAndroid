@@ -11,6 +11,21 @@ REA admits a headerless executable when the caller supplies the CPU family and
 the address where file offset 0 should be mapped. That interpretation is not
 inferred from a `.bin` suffix or from unrecognized bytes.
 
+`architecture_variant` names the M profile and selects the Ghidra decoder:
+
+| architecture_variant | Profile            | language_id        | compiler_spec_id |
+| -------------------- | ------------------ | ------------------ | ---------------- |
+| `armv6-m`            | ARMv6-M            | `ARM:LE:32:Cortex` | `default`        |
+| `armv7-m`            | ARMv7-M            | `ARM:LE:32:Cortex` | `default`        |
+| `armv7e-m`           | ARMv7E-M           | `ARM:LE:32:Cortex` | `default`        |
+| `armv8-m.base`       | ARMv8-M Baseline   | `ARM:LE:32:v8-m`   | `default`        |
+| `armv8-m.main`       | ARMv8-M Mainline   | `ARM:LE:32:v8-m`   | `default`        |
+| `armv8.1-m.main`     | ARMv8.1-M Mainline | `ARM:LE:32:v8-m`   | `default`        |
+
+`ARM:LE:32:Cortex` is Ghidra's ARMv7 decoder with Thumb as the default state. It
+has no ARMv8-M encodings, such as the `MSPLIM` and `PSPLIM` system registers that
+v8-M startup code sets, so the v8-M and v8.1-M variants use `ARM:LE:32:v8-m`.
+
 ## Open and inspect
 
 ```bash

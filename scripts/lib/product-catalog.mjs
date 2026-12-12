@@ -2,7 +2,36 @@ import { formatGeneratedFile } from "./format-generated-file.mjs";
 
 import { assertSameNames, loadSources } from "./catalog-core.mjs";
 import { createCliInventory } from "./catalog-cli.mjs";
-import { providerCatalog, toolFamilyCatalog } from "./catalog-builders.mjs";
+import {
+  ANDROID_PROVIDER_IDS,
+  providerCatalog,
+  toolFamilyCatalog,
+} from "./catalog-builders.mjs";
+
+/**
+ * Project only the providers and operations the Android-only surface composes.
+ * `providerCatalog` derives every declaration in the tree so a shared source
+ * can be validated independently; the published catalog must not advertise a
+ * provider or tool this fork never registers.
+ */
+const androidProviders = (sources, providers) => {
+  const publicTools = new Set(
+    sources.toolFamilies
+      .contractsForToolFamilies(undefined)
+      .map(({ name }) => name),
+  );
+  return providers
+    .filter(({ id }) => ANDROID_PROVIDER_IDS.has(id))
+    .map(({ id, name, version, capabilities }) => ({
+      id,
+      name,
+      version,
+      capabilities: capabilities.filter((operation) =>
+        publicTools.has(operation),
+      ),
+    }))
+    .filter(({ capabilities }) => capabilities.length > 0);
+};
 
 /** Project current runtime contracts into deterministic, machine-readable facts. */
 export const createProductCatalog = async (root) => {
@@ -16,7 +45,7 @@ export const createProductCatalog = async (root) => {
     sources.catalogIdentity.CLI_COMMAND_NAMES,
   );
   const tools = toolFamilyCatalog(sources);
-  const providers = providerCatalog(sources);
+  const providers = androidProviders(sources, providerCatalog(sources));
   const metadata = sources.packageMetadata.PACKAGE_METADATA;
   return {
     package: {

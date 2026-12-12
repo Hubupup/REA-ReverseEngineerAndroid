@@ -2,7 +2,13 @@ import { rm } from "node:fs/promises";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
-/** Install the packed CLI globally with and without optional dependencies and verify PTY degradation. */
+const ANDROID_ONLY = process.env.REA_ANDROID_ONLY === "1";
+
+/**
+ * Install the packed CLI globally with and without optional dependencies and
+ * verify PTY degradation. Android package verification omits the removed
+ * process-capture PTY surface but still exercises the installed binaries.
+ */
 export async function verifyPackageInstall({
   tarball,
   prefix,
@@ -41,7 +47,7 @@ export async function verifyPackageInstall({
     )
   )
     throw new Error("packaged rea-agents alias did not expose setup");
-  if (process.platform !== "win32") {
+  if (!ANDROID_ONLY && process.platform !== "win32") {
     const processCaptureCapabilityUrl = pathToFileURL(
       join(
         packageRoot(prefix),

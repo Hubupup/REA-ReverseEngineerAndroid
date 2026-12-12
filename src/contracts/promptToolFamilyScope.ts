@@ -1,6 +1,5 @@
 import { PROMPT_CONTRACTS, type PromptContract } from "./promptContracts.js";
-import { toolFamilyId } from "./toolFamilies.js";
-import { isToolFamilyAdvertised } from "./toolFamilyIds.js";
+import { isToolAdvertised } from "./toolFamilies.js";
 
 /** Required by discovery even before the runtime renders the prompt's admitted routes. */
 export const requiredPromptTools = (contract: PromptContract): string[] =>
@@ -18,8 +17,7 @@ export const promptsForToolFamilies = (
   contracts: readonly PromptContract[] = PROMPT_CONTRACTS,
 ): readonly PromptContract[] => {
   if (selection === undefined) return contracts;
-  const advertises = (tool: string) =>
-    isToolFamilyAdvertised(selection, toolFamilyId(tool));
+  const advertises = (tool: string) => isToolAdvertised(tool, selection);
   return contracts.flatMap((contract) =>
     requiredPromptTools(contract).every(advertises)
       ? [
