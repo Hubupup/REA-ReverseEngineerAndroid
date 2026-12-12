@@ -198,9 +198,20 @@ const classifyPaths = (
 const classifyPackage = (before: string, after: string) =>
   classifyCommit(["package.json"], "pull_request", false, { before, after });
 
-it("keeps the removed recorded-crash tool out of Android CI", async () => {
+it("admits only the Android CI lanes exported by the workflow", async () => {
   const { CI_FLAGS } = await loadScopes();
-  expect(CI_FLAGS).not.toContain("recorded_crash");
+  expect(CI_FLAGS).toEqual([
+    "code",
+    "runtime",
+    "package",
+    "fixtures",
+    "docs",
+    "workflows",
+    "sqlite",
+    "binary_layout",
+    "apk_signature",
+    "ghidra_bridge",
+  ]);
   expect(
     await classifyPaths(["src/domain/native/recordedCrash.ts"]),
   ).not.toHaveProperty("recorded_crash");

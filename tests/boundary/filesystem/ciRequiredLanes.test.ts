@@ -376,10 +376,22 @@ it("requires each named SQLite compatibility test while retaining both directory
   );
 });
 
-it("exports every canonical scope with read authority for admission and keeps telemetry outside the gate", async () => {
+it("exports every active Android scope with read authority and keeps telemetry outside the gate", async () => {
   const { jobs } = await workflow();
   const CI_FLAGS = await scopeFlags();
   const outputs = z.record(z.string(), z.string()).parse(jobs.changes?.outputs);
+  expect(CI_FLAGS).toEqual([
+    "code",
+    "runtime",
+    "package",
+    "fixtures",
+    "docs",
+    "workflows",
+    "sqlite",
+    "binary_layout",
+    "apk_signature",
+    "ghidra_bridge",
+  ]);
   expect(jobs.changes?.permissions).toEqual({
     contents: "read",
     actions: "read",
@@ -390,6 +402,7 @@ it("exports every canonical scope with read authority for admission and keeps te
   });
   for (const flag of CI_FLAGS)
     expect(outputs[flag]).toBe(`\${{ steps.plan.outputs.${flag} }}`);
+  expect(outputs.test_mode).toBe("${{ steps.plan.outputs.test_mode }}");
   const steps = z
     .array(
       z.object({
@@ -1180,7 +1193,7 @@ it("binds each canonical lane to its explicit fast and full workflow jobs", asyn
       fast: ["windows-native-build", "package-e2e"],
       full: ["windows-native-build", "package-e2e"],
     },
-    package: { fast: ["windows-curated"], full: ["windows-curated"] },
+    package: { fast: ["package-e2e"], full: ["package-e2e"] },
     apple: { fast: ["apple-artifacts"], full: ["apple-artifacts"] },
     fixtures: {
       fast: ["conformance-fixtures"],

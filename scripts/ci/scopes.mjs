@@ -788,7 +788,7 @@ export const CI_LANES = {
     selectedTests: ["build", "test-shard", "test"],
   },
   runtime: sameJobs([], ["windows-native-build", "package-e2e"]),
-  package: sameJobs(PATH_SCOPES.package, ["windows-curated"], {
+  package: sameJobs(PATH_SCOPES.package, ["package-e2e"], {
     testInputs: true,
   }),
   apple: sameJobs(PATH_SCOPES.apple, ["apple-artifacts"], { testInputs: true }),
@@ -858,11 +858,22 @@ export const CI_LANES = {
 for (const [name, paths] of Object.entries(PATH_SCOPES))
   if (!Object.hasOwn(CI_LANES, name) || CI_LANES[name].paths !== paths)
     throw new Error(`CI lane registry does not own input scope: ${name}`);
-// Recorded-crash verification exercises a removed public tool. Keep its
-// source and reusable workflow for upstream synchronization, but do not invoke
-// that lane from this Android-only fork's CI.
-export const CI_FLAGS = Object.keys(CI_LANES).filter(
-  (name) => name !== "recorded_crash",
+// Keep the upstream lane registry for source and workflow synchronization, but
+// only admit scopes that this Android-only CI workflow exports and requires.
+const ANDROID_CI_FLAG_IDS = new Set([
+  "code",
+  "runtime",
+  "package",
+  "fixtures",
+  "docs",
+  "workflows",
+  "sqlite",
+  "binary_layout",
+  "apk_signature",
+  "ghidra_bridge",
+]);
+export const CI_FLAGS = Object.keys(CI_LANES).filter((name) =>
+  ANDROID_CI_FLAG_IDS.has(name),
 );
 
 // Verifier entrypoints that only manual, licensed, or self-hosted workflows
