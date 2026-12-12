@@ -245,6 +245,7 @@ export const runDeferred = async (
                 }),
               {
                 maximumInputElements: config.mcpMaxInputElements,
+                androidPublicSurface: true,
                 toolsListPageBudget: config.mcpToolsListPageBudget,
                 compactPresentation: COMPACT_INPUT_SCHEMA_PRESENTATION,
                 outputProfile: config.mcpOutputSchemaProfile,

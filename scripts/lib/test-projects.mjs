@@ -113,7 +113,6 @@ export const ANDROID_TEST_INCLUDES = {
     "tests/boundary/mcp/apkSignature*.test.ts",
     "tests/boundary/mcp/artifact*.test.ts",
     "tests/boundary/mcp/rawBinaryMcp.test.ts",
-    "tests/boundary/mcp/serverLifecycleMcp.test.ts",
     "tests/boundary/mcp/sessionMcp.test.ts",
     "tests/boundary/process/windowsExecutableSelection.test.ts",
     "tests/boundary/providers/ghidra/**/*.test.ts",
@@ -158,7 +157,6 @@ export const ANDROID_TEST_INCLUDES = {
     "tests/boundary/mcp/apkSignature*.test.ts",
     "tests/boundary/mcp/artifact*.test.ts",
     "tests/boundary/mcp/rawBinaryMcp.test.ts",
-    "tests/boundary/mcp/serverLifecycleMcp.test.ts",
     "tests/boundary/mcp/sessionMcp.test.ts",
   ],
   acceptance: [
@@ -325,7 +323,6 @@ export const ANDROID_TEST_EXCLUDES = {
   ],
   "mcp-boundary": [
     "tests/boundary/mcp/artifactMcp*.test.ts",
-    "tests/boundary/mcp/serverLifecycleMcp.test.ts",
     "tests/boundary/mcp/sessionMcp.test.ts",
   ],
   "process-boundary": [

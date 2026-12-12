@@ -18,7 +18,10 @@ import type { McpToolsListPageBudget } from "../config/mcpToolsListPageBudget.js
 import { promptArgumentsSchema } from "./promptArguments.js";
 import { SERVER_START_FAILED } from "./serverStartFailure.js";
 import { OwnerCancellation } from "../domain/analysisErrorCore.js";
-import { isToolAdvertised } from "../contracts/toolFamilies.js";
+import {
+  isAndroidCatalogToolAdvertised,
+  isToolAdvertised,
+} from "../contracts/toolFamilies.js";
 import { serverInstructions } from "./serverInstructions.js";
 
 type ToolConfig = StandardToolRegistration;
@@ -58,6 +61,7 @@ export class DeferredEvidenceMcpServer extends EvidenceMcpServerCore {
   private runtimeClosed = false;
   private runtimeCleanup: (() => Promise<void>) | undefined;
   private materializing = false;
+  private readonly isAndroidPublicSurface: boolean;
 
   constructor(
     catalog: RecordedMcpCatalog,
@@ -75,6 +79,7 @@ export class DeferredEvidenceMcpServer extends EvidenceMcpServerCore {
       readonly toolsListPageBudget?: McpToolsListPageBudget | undefined;
       readonly identity?: RecordedMcpCatalog["identity"] | undefined;
       readonly toolFamilies?: ReadonlySet<string> | undefined;
+      readonly androidPublicSurface?: boolean | undefined;
       /** Serve build-recorded compact output advertisements instead of omitting outputs. */
       readonly outputProfile?: "off" | "compact" | undefined;
     } = {},
@@ -84,7 +89,10 @@ export class DeferredEvidenceMcpServer extends EvidenceMcpServerCore {
       options.outputProfile === "compact"
         ? new Set(Object.keys(catalog.compactOutputSchemas ?? {}))
         : undefined;
-    const advertisesTool = (tool: string) => isToolAdvertised(tool, families);
+    const advertisesTool = (tool: string) =>
+      options.androidPublicSurface === true
+        ? isAndroidCatalogToolAdvertised(tool, families)
+        : isToolAdvertised(tool, families);
     super(
       catalog.info,
       {
@@ -115,6 +123,7 @@ export class DeferredEvidenceMcpServer extends EvidenceMcpServerCore {
       recordedCompactTools,
       options.toolsListPageBudget,
     );
+    this.isAndroidPublicSurface = options.androidPublicSurface === true;
     // The runtime attaches the session ledger; until then nothing is retained.
     this.serveRetainedEvidence(undefined);
     for (const name of catalog.evidenceReferenceAlternatives)
@@ -229,7 +238,9 @@ export class DeferredEvidenceMcpServer extends EvidenceMcpServerCore {
   }
 
   override advertisesTool(name: string): boolean {
-    return isToolAdvertised(name, this.advertisedToolFamilies);
+    return this.isAndroidPublicSurface
+      ? isAndroidCatalogToolAdvertised(name, this.advertisedToolFamilies)
+      : isToolAdvertised(name, this.advertisedToolFamilies);
   }
 
   ensureRuntime(): Promise<void> {

@@ -192,11 +192,7 @@ export const isAndroidPublicTool = (name: string): boolean => {
   );
 };
 
-/**
- * Whether one named tool belongs to the selected Android public surface.
- * Unknown names stay visible only without a selection so focused servers can
- * register fixture tools; known non-public tools are never advertised.
- */
+/** Whether one registered tool belongs to an optional family selection. */
 export const isToolAdvertised = (
   name: string,
   selection: ReadonlySet<string> | undefined,
@@ -204,7 +200,20 @@ export const isToolAdvertised = (
   const family = toolFamilyId(name);
   return family === undefined
     ? selection === undefined
-    : isAndroidPublicTool(name) && isToolFamilyAdvertised(selection, family);
+    : isToolFamilyAdvertised(selection, family);
+};
+
+/** Whether one catalog tool belongs to the exact published Android surface. */
+export const isAndroidCatalogToolAdvertised = (
+  name: string,
+  selection: ReadonlySet<string> | undefined,
+): boolean => {
+  const family = toolFamilyId(name);
+  return (
+    isAndroidPublicTool(name) &&
+    family !== undefined &&
+    isToolFamilyAdvertised(selection, family)
+  );
 };
 
 /**

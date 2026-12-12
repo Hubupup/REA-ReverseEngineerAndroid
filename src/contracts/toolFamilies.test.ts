@@ -1,6 +1,7 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
 
 import {
+  isAndroidCatalogToolAdvertised,
   isToolAdvertised,
   TOOL_FAMILY_DEFINITIONS,
   toolFamilyId,
@@ -76,13 +77,23 @@ describe("tool families", () => {
     expect(isToolFamilyAdvertised(selected, undefined)).toBe(false);
   });
 
-  it("admits only exact Android public tools, not every family member", () => {
+  it("uses family scope for registered tools and allows unknown focused tools", () => {
     expect(isToolAdvertised("search_guidance", undefined)).toBe(true);
+    expect(isToolAdvertised("inspect_sqlite_database", undefined)).toBe(true);
     expect(isToolAdvertised("analyze_javascript_application", undefined)).toBe(
       false,
     );
     expect(isToolAdvertised("not_a_tool", undefined)).toBe(true);
     expect(isToolAdvertised("not_a_tool", new Set(["adb"]))).toBe(false);
+  });
+
+  it("keeps the deferred catalog on its exact Android allowlist", () => {
+    expect(isAndroidCatalogToolAdvertised("search_guidance", undefined)).toBe(
+      true,
+    );
+    expect(
+      isAndroidCatalogToolAdvertised("inspect_sqlite_database", undefined),
+    ).toBe(false);
   });
 
   it("covers every contract exactly once", () => {
