@@ -138,7 +138,6 @@ export const ANDROID_TEST_INCLUDES = {
     "tests/boundary/process/packagePackIsolation.test.ts",
     "tests/boundary/process/packageSetupTerminalOwnership.test.ts",
     "tests/boundary/process/packageTarListing.test.ts",
-    "tests/boundary/process/packageUpdateRegistryFailure.test.ts",
     "tests/boundary/process/packageVerifierCommandOwnership.test.ts",
     "tests/boundary/process/packageVerifierCommandSemantics.test.ts",
     "tests/boundary/process/packedBridge*.test.ts",
@@ -328,6 +327,9 @@ export const ANDROID_TEST_EXCLUDES = {
   "process-boundary": [
     // These built tests execute removed public process-capability commands or
     // compiled modules that are intentionally absent from the Android package.
+    // The fork's rea update command is source-managed and never runs the
+    // upstream npm-registry updater exercised by this compatibility test.
+    "tests/boundary/process/packageUpdateRegistryFailure.test.ts",
     "tests/boundary/process/ownedDebuggerSession.test.ts",
     "tests/boundary/process/processCapture*.test.ts",
     "tests/boundary/process/processCleanupRecoveryCli.test.ts",

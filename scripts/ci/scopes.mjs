@@ -858,7 +858,12 @@ export const CI_LANES = {
 for (const [name, paths] of Object.entries(PATH_SCOPES))
   if (!Object.hasOwn(CI_LANES, name) || CI_LANES[name].paths !== paths)
     throw new Error(`CI lane registry does not own input scope: ${name}`);
-export const CI_FLAGS = Object.keys(CI_LANES);
+// Recorded-crash verification exercises a removed public tool. Keep its
+// source and reusable workflow for upstream synchronization, but do not invoke
+// that lane from this Android-only fork's CI.
+export const CI_FLAGS = Object.keys(CI_LANES).filter(
+  (name) => name !== "recorded_crash",
+);
 
 // Verifier entrypoints that only manual, licensed, or self-hosted workflows
 // run unless an explicit lane earlyInput owns one. Other edits need only the

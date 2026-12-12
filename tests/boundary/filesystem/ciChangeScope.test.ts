@@ -198,6 +198,14 @@ const classifyPaths = (
 const classifyPackage = (before: string, after: string) =>
   classifyCommit(["package.json"], "pull_request", false, { before, after });
 
+it("keeps the removed recorded-crash tool out of Android CI", async () => {
+  const { CI_FLAGS } = await loadScopes();
+  expect(CI_FLAGS).not.toContain("recorded_crash");
+  expect(
+    await classifyPaths(["src/domain/native/recordedCrash.ts"]),
+  ).not.toHaveProperty("recorded_crash");
+});
+
 it.each([
   // Shared resource owners moved from src/artifacts keep their lanes.
   ["src/resources/AnalysisCleanupLease.ts", "apk_signature"],
@@ -205,7 +213,6 @@ it.each([
   ["src/resources/readStableArtifact.ts", "browser"],
   ["src/resources/readStableArtifact.ts", "binary_layout"],
   ["src/resources/readStableArtifact.ts", "evm"],
-  ["src/resources/readStableArtifact.ts", "recorded_crash"],
   ["src/resources/readStableArtifact.ts", "web_network"],
   ["src/resources/readStableArtifact.ts", "web_source_map"],
   ["src/resources/ArtifactResourceScope.ts", "sqlite"],
@@ -219,7 +226,6 @@ it.each([
   ["src/hopperPaths/HopperLauncherDiscovery.ts", "package"],
   // The pwntools input bound moved from src/native/pwntools to src/config.
   ["src/config/pwntoolsInputLimit.ts", "binary_layout"],
-  ["src/config/pwntoolsInputLimit.ts", "recorded_crash"],
   ["bridge/native/rea_lldb_tracer.py", "python"],
   ["bridge/pwndbg/test_core_context.py", "python"],
   ["tests/support/analysis-efficiency/test_catalog_eval.py", "python"],
@@ -260,7 +266,6 @@ it.each([
   ["src/ports/BrowserScenarioCapturePort.ts", "browser"],
   ["src/ports/WebModulePorts.ts", "browser"],
   ["src/ports/binaryDiagnostics/ElfNotesPort.ts", "binary_layout"],
-  ["src/ports/binaryDiagnostics/RecordedCrashPort.ts", "recorded_crash"],
   ["src/ports/evm/EvmInterfacePort.ts", "evm"],
   ["src/ports/apkSignature/ApkSignaturePort.ts", "apk_signature"],
   ["src/ports/javascript/JavaScriptRecoveryPort.ts", "javascript_recovery"],
@@ -1531,7 +1536,6 @@ it.each([
       binary_layout: true,
       signal_recording: true,
       packet_capture: true,
-      recorded_crash: false,
       workflows: true,
     },
   ],
@@ -1544,7 +1548,6 @@ it.each([
       binary_layout: true,
       signal_recording: true,
       packet_capture: true,
-      recorded_crash: false,
       workflows: true,
     },
   ],
@@ -1778,7 +1781,6 @@ it.each([
       runtime: true,
       agentenv: true,
       javascript_recovery: false,
-      recorded_crash: false,
       web_source_map: false,
       package: false,
     },

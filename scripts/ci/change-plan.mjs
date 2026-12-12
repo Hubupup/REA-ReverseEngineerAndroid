@@ -240,13 +240,11 @@ export function planChanges(request, repository) {
       const scriptOwners =
         simple &&
         entries.every((entry) =>
-          Object.values(CI_LANES).some(({ paths }) => matchesAny(entry, paths)),
+          flags.some((owner) => matchesAny(entry, CI_LANES[owner].paths)),
         )
-          ? Object.entries(CI_LANES)
-              .filter(([, { paths }]) =>
-                entries.some((entry) => matchesAny(entry, paths)),
-              )
-              .map(([owner]) => owner)
+          ? flags.filter((owner) =>
+              entries.some((entry) => matchesAny(entry, CI_LANES[owner].paths)),
+            )
           : [];
       if (scriptOwners.length)
         for (const owner of scriptOwners) selected[owner] = true;
@@ -274,11 +272,11 @@ export function planChanges(request, repository) {
   /** Select the lanes one changed path owns. */
   const classifyFile = (file, base, head) => {
     selected.package ||= matchesAny(file, WINDOWS_EXECUTABLE_SELECTION_INPUTS);
-    for (const [owner, { paths, earlyAll, earlyInputs = [] }] of Object.entries(
-      CI_LANES,
-    ))
+    for (const owner of flags) {
+      const { paths, earlyAll, earlyInputs = [] } = CI_LANES[owner];
       if (matchesAny(file, earlyAll ? paths : earlyInputs))
         selected[owner] = true;
+    }
     // The documentation check validates living prose and the lockfile inventory.
     if (
       isLivingProsePath(file) ||
@@ -316,8 +314,10 @@ export function planChanges(request, repository) {
     }
     if (/^(src|tests)\/.*\.(?:test|spec)\.[cm]?[jt]sx?$/.test(file)) {
       selected.code = true;
-      for (const [owner, { paths, testInputs }] of Object.entries(CI_LANES))
+      for (const owner of flags) {
+        const { paths, testInputs } = CI_LANES[owner];
         if (testInputs && matchesAny(file, paths)) selected[owner] = true;
+      }
       return;
     }
     if (matchesAny(file, MANUAL_VERIFIERS)) {
@@ -347,21 +347,21 @@ export function planChanges(request, repository) {
     if (tier !== "full" && SHARED_BOUNDARY.test(file)) {
       selected.code = true;
       selected.runtime = true;
-      const owners = Object.entries(CI_LANES)
-        .filter(([, { paths }]) =>
+      const owners = flags
+        .filter((owner) =>
           matchesAny(
             file,
-            paths.filter((pattern) => !pattern.includes("**")),
+            CI_LANES[owner].paths.filter((pattern) => !pattern.includes("**")),
           ),
         )
-        .map(([owner]) => owner);
+        .map((owner) => owner);
       if (owners.length === 1) selected[owners[0]] = true;
       reasons.push(`Shared boundary on fast tier: ${file}`);
       return;
     }
-    const owners = Object.entries(CI_LANES)
-      .filter(([, { paths }]) => matchesAny(file, paths))
-      .map(([owner]) => owner);
+    const owners = flags.filter((owner) =>
+      matchesAny(file, CI_LANES[owner].paths),
+    );
     for (const owner of owners) selected[owner] = true;
     // Workflow callers can become invalid when local action inputs or outputs change.
     selected.workflows ||= /^\.github\/actions\/.+\/action\.ya?ml$/u.test(file);
