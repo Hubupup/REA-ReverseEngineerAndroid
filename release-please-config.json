@@ -3,10 +3,12 @@
   "release-type": "node",
   "versioning": "always-bump-minor",
   "include-v-in-tag": false,
+  "bootstrap-sha": "3eeef2221a612ac6cc8a0b50dc263d791d6481c1",
   "changelog-sections": [
     { "type": "feat", "section": "Features", "hidden": false },
     { "type": "fix", "section": "Bug Fixes", "hidden": false },
     { "type": "perf", "section": "Performance Improvements", "hidden": false },
+    { "type": "build", "section": "Build", "hidden": false },
     { "type": "refactor", "section": "Code Refactoring", "hidden": false },
     { "type": "docs", "section": "Documentation", "hidden": false },
     { "type": "test", "section": "Tests", "hidden": false },
@@ -17,7 +19,6 @@
     ".": {
       "package-name": "rea-agents",
       "extra-files": [
-        { "type": "generic", "path": "docs/getting-started/installation.md" },
         {
           "type": "generic",
           "path": "examples/github-actions/rea-analysis.yml"

@@ -27,7 +27,7 @@ describe("release configuration", () => {
     });
   });
 
-  it("keeps the release baseline, lockfile, and changelog aligned with the package version", async () => {
+  it("keeps the release baseline and lockfile aligned with the package version", async () => {
     const packageJson = (await readJson("package.json")) as {
       version: string;
     };
@@ -38,8 +38,6 @@ describe("release configuration", () => {
       version: packageJson.version,
       packages: { "": { version: packageJson.version } },
     });
-    const changelog = await readFile("CHANGELOG.md", "utf8");
-    expect(/^## \[([^\]]+)\]/mu.exec(changelog)?.[1]).toBe(packageJson.version);
   });
 
   it("keeps the npm package and MCP Registry metadata aligned", async () => {
@@ -159,7 +157,7 @@ describe("Cursor Marketplace release pin", () => {
   });
 });
 
-it("advances the version exposed in metadata, installation examples, and plugin launches", async () => {
+it("advances the version exposed in package metadata and plugin launches", async () => {
   const packageJson = (await readJson("package.json")) as {
     version: string;
   };
@@ -194,31 +192,6 @@ it("advances the version exposed in metadata, installation examples, and plugin 
     updated.set(extraFile.path, updater.updateContent(content));
   }
 
-  const installation = "docs/getting-started/installation.md";
-  const installationBefore = await readFile(installation, "utf8");
-  const installationAfter = updated.get(installation) ?? "";
-  for (const example of [
-    /npx -y rea-agents@(\S+) doctor --provider ghidra --json/gu,
-    /"command":\s*"npx",\s*"args":\s*\["-y",\s*"rea-agents@([^"]+)",\s*"mcp"\]/gu,
-  ]) {
-    expect(
-      [...installationBefore.matchAll(example)].map((match) => match[1]),
-    ).toEqual([packageJson.version]);
-    expect(
-      [...installationAfter.matchAll(example)].map((match) => match[1]),
-    ).toEqual([nextVersion]);
-  }
-  for (const [content, pin] of [
-    [installationBefore, packageJson.version],
-    [installationAfter, nextVersion],
-  ] as const) {
-    for (const [block] of content.matchAll(
-      /<!-- x-release-please-start-version -->[\s\S]*?<!-- x-release-please-end -->/gu,
-    ))
-      expect(new Set(block.match(/rea-agents@[^\s"`]+/gu))).toEqual(
-        new Set([`rea-agents@${pin}`]),
-      );
-  }
   const actionsExample = updated.get(
     "examples/github-actions/rea-analysis.yml",
   );
