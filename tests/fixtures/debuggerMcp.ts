@@ -15,6 +15,13 @@ import { createToolResultDelivery } from "../../src/server/toolResult.js";
 
 type RecordEvidence = ConstructorParameters<typeof EvidenceMcpServer>[2];
 
+/** Test-only provider servers must bypass the product's Android tool allowlist. */
+class DebuggerFixtureMcpServer extends EvidenceMcpServer {
+  override advertisesTool(_name: string): boolean {
+    return true;
+  }
+}
+
 /** Session-ledger dependencies a debugger server records into and reads. */
 export interface DebuggerMcpLedger {
   readonly recordEvidence?: RecordEvidence;
@@ -29,7 +36,7 @@ const debuggerMcpServer = (
   services: Partial<ToolServices>,
   { recordEvidence, evidenceById, maxResponseBytes }: DebuggerMcpLedger,
 ): EvidenceMcpServer => {
-  const server = new EvidenceMcpServer(
+  const server = new DebuggerFixtureMcpServer(
     { name, version: "1" },
     {},
     recordEvidence,

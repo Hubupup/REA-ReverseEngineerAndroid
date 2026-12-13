@@ -42,6 +42,11 @@ jobs:
         env:
           HUSKY: "0"
 
+      - name: Ensure the current package version has a baseline tag
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }}
+        run: node scripts/ci/ensure-release-baseline.mjs
+
       - name: Create or update the release proposal
         env:
           GH_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }}

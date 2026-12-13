@@ -48,8 +48,17 @@ it("proposes releases only from main pushes and leaves tag creation for the merg
     contents: "write",
     "pull-requests": "write",
   });
+  const baseline = proposal.steps.find((step) =>
+    step.run?.includes("ensure-release-baseline.mjs"),
+  );
+  expect(baseline?.env?.GH_TOKEN).toBe(
+    "${{ secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }}",
+  );
   const update = proposal.steps.find((step) =>
     step.run?.includes("scripts/release-proposal.mjs"),
+  );
+  expect(proposal.steps.indexOf(baseline!)).toBeLessThan(
+    proposal.steps.indexOf(update!),
   );
   expect(update?.run).toContain("--target-branch main");
   expect(update?.env).toMatchObject({
