@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { contractsForToolFamilies } from "../../../dist/contracts/toolFamilies.js";
-
-const scopedFamilies = ["artifact"];
+import {
+  SCOPED_CLIENT_FAMILIES,
+  SCOPED_CLIENT_SETUP_ARGUMENTS,
+} from "./catalogScope.mjs";
 
 /** Only setup receives the family selection. The native client must load it
  * from its registration and forward exactly that catalog to the model. */
@@ -9,7 +11,7 @@ export function clientCatalogFixture(mode) {
   const scoped = mode === "scoped-chat";
   const all = contractsForToolFamilies(undefined);
   const expected = scoped
-    ? contractsForToolFamilies(new Set(scopedFamilies))
+    ? contractsForToolFamilies(new Set(SCOPED_CLIENT_FAMILIES))
     : all;
   const assertNames = (names, prefix = "") => {
     assert.deepEqual(
@@ -19,7 +21,7 @@ export function clientCatalogFixture(mode) {
     );
   };
   return {
-    setupArguments: scoped ? ["--tool-families", scopedFamilies.join(",")] : [],
+    setupArguments: scoped ? SCOPED_CLIENT_SETUP_ARGUMENTS : [],
     assertNames,
     check(tools, prefix) {
       const known = new Set(all.map(({ name }) => prefix + name));
