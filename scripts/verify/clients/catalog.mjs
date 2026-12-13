@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { contractsForToolFamilies } from "../../../dist/contracts/toolFamilies.js";
 
-const scopedFamilies = ["electron", "javascript-runtime"];
+const scopedFamilies = ["artifact"];
 
 /** Only setup receives the family selection. The native client must load it
  * from its registration and forward exactly that catalog to the model. */

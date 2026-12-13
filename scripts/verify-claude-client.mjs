@@ -79,6 +79,8 @@ await withVerifierCleanup(async () => {
       CLAUDE_CONFIG_DIR: profile,
       DISABLE_AUTOUPDATER: "1",
       CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1",
+      // Keep this verifier focused on the catalog itself, not Claude's deferred-tool search path.
+      ENABLE_TOOL_SEARCH: "false",
       REA_PROCESS_RUN_ID: verifier.run_id,
     };
     delete environment.REA_MCP_TOOL_FAMILIES;
@@ -122,9 +124,11 @@ await withVerifierCleanup(async () => {
         const call = (name, input) => [
           { type: "tool_use", id: `toolu_rea_${requestIndex}`, name, input },
         ];
-        const analysis = tools.find((t) =>
-          t.name.endsWith("analyze_javascript_application"),
-        );
+        const analysisName =
+          mode === "scoped-chat"
+            ? "inspect_artifact"
+            : "analyze_javascript_application";
+        const analysis = tools.find((t) => t.name.endsWith(analysisName));
         if (
           mode === "scoped-chat" &&
           tools.some((tool) => tool.name === "ToolSearch")
@@ -167,10 +171,7 @@ await withVerifierCleanup(async () => {
           pendingServerWaits++;
           return call(wait.name, { servers: ["rea"] });
         }
-        const prefix = analysis.name.slice(
-          0,
-          -"analyze_javascript_application".length,
-        );
+        const prefix = analysis.name.slice(0, -analysisName.length);
         const reaTools = catalogFixture.check(tools, prefix);
         catalogSize = reaTools.length;
         if (schemasChecked === 0) {
@@ -322,7 +323,7 @@ await withVerifierCleanup(async () => {
                 allow: [
                   "Skill",
                   "WaitForMcpServers",
-                  "mcp__rea__analyze_javascript_application",
+                  `mcp__rea__${mode === "scoped-chat" ? "inspect_artifact" : "analyze_javascript_application"}`,
                   ...(mode === "call" ? ["mcp__rea__binary_session"] : []),
                 ],
               },

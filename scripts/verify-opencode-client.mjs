@@ -131,9 +131,11 @@ await withVerifierCleanup(async () => {
         // Native session-title requests do not execute the analyst's workflow.
         if (tools.length === 0)
           return { role: "assistant", content: "REA fixture title" };
-        const analysis = tools.find((t) =>
-          t.name.endsWith("analyze_javascript_application"),
-        );
+        const analysisName =
+          mode === "scoped-chat"
+            ? "inspect_artifact"
+            : "analyze_javascript_application";
+        const analysis = tools.find((t) => t.name.endsWith(analysisName));
         if (
           !analysis &&
           mode === "scoped-chat" &&
@@ -167,10 +169,7 @@ await withVerifierCleanup(async () => {
           return { role: "assistant", content: "REA_CLIENT_COMPATIBILITY_OK" };
         }
         assert(analysis, "OpenCode must expose the REA analysis tool");
-        const prefix = analysis.name.slice(
-          0,
-          -"analyze_javascript_application".length,
-        );
+        const prefix = analysis.name.slice(0, -analysisName.length);
         const reaTools = catalogFixture.check(tools, prefix);
         catalogSize = reaTools.length;
         if (schemasChecked === 0) {

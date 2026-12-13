@@ -246,14 +246,13 @@ await withVerifierCleanup(async () => {
     fixture = await createGeminiModelFixture({
       directory: lab,
       onRequest: async ({ body, tools }) => {
-        const analysis = tools.find((t) =>
-          t.name.endsWith("analyze_javascript_application"),
-        );
+        const analysisName =
+          mode === "scoped-chat"
+            ? "inspect_artifact"
+            : "analyze_javascript_application";
+        const analysis = tools.find((t) => t.name.endsWith(analysisName));
         assert(analysis, "Gemini must expose the REA analysis tool");
-        const prefix = analysis.name.slice(
-          0,
-          -"analyze_javascript_application".length,
-        );
+        const prefix = analysis.name.slice(0, -analysisName.length);
         const reaTools = catalogFixture.check(tools, prefix);
         catalogSize = reaTools.length;
         if (schemasChecked === 0) {
