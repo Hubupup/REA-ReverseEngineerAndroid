@@ -1,6 +1,6 @@
 {
   "name": "rea",
-  "version": "7.0.0",
+  "version": "7.1.0",
   "description": "Reverse engineer Android apps with agents, from APK structure down to native libraries.",
   "author": {
     "name": "morluto",
@@ -23,7 +23,7 @@
       "command": "node",
       "args": [
         "${CLAUDE_PLUGIN_ROOT}/scripts/plugin-mcp-launcher.mjs",
-        "7.0.0"
+        "7.1.0"
       ]
     }
   },
