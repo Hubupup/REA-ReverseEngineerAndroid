@@ -221,9 +221,17 @@ it.each(["cancelled", "physical"] as const)(
         const signal = options.signal;
         if (signal === undefined)
           throw new Error("Expected owned startup deadline signal");
-        await new Promise<void>((resolve) =>
-          signal.addEventListener("abort", () => resolve(), { once: true }),
-        );
+        if (!signal.aborted)
+          await new Promise<void>((resolve) => {
+            const onAbort = () => resolve();
+            signal.addEventListener("abort", onAbort, { once: true });
+            // The startup deadline may elapse between the first check and
+            // listener registration, especially when CI is under load.
+            if (signal.aborted) {
+              signal.removeEventListener("abort", onAbort);
+              resolve();
+            }
+          });
         if (origin === "cancelled")
           throw new ProcessOwnershipInspectionCancelled(signal.reason);
         throw physical;
