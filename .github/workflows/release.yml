@@ -3,6 +3,7 @@ name: Release
 on:
   push:
     branches: [main]
+  workflow_dispatch: {}
   pull_request:
     branches: [main]
     types: [closed]
@@ -18,8 +19,9 @@ jobs:
   release-proposal:
     name: Update release proposal
     if: >-
-      github.event_name == 'push' &&
-      !startsWith(github.event.head_commit.message, 'chore(main): release ')
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'push' &&
+      !startsWith(github.event.head_commit.message, 'chore(main): release '))
     runs-on: ubuntu-24.04
     permissions:
       contents: write

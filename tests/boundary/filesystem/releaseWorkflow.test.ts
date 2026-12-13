@@ -20,9 +20,10 @@ async function readWorkflow() {
   );
 }
 
-it("proposes releases only from main pushes and leaves tag creation for the merge gate", async () => {
+it("updates release proposals manually or from main pushes and leaves tag creation for the merge gate", async () => {
   const workflow = await readWorkflow();
   expect(workflow.on.push).toEqual({ branches: ["main"] });
+  expect(workflow.on.workflow_dispatch).toEqual({});
   expect(workflow.on.pull_request).toMatchObject({
     branches: ["main"],
     types: ["closed"],
@@ -43,6 +44,8 @@ it("proposes releases only from main pushes and leaves tag creation for the merg
     })
     .parse(workflow.jobs["release-proposal"]);
   expect(proposal.if).toContain("github.event_name == 'push'");
+  expect(proposal.if).toContain("github.event_name == 'workflow_dispatch'");
+  expect(proposal.if).toContain("github.ref == 'refs/heads/main'");
   expect(proposal.if).toContain("chore(main): release ");
   expect(proposal.permissions).toEqual({
     contents: "write",
